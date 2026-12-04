@@ -91,18 +91,18 @@ export default function App() {
     }
   });
 
-  const [clients, setClients] = useState(() => {
+  const [users, setUsers] = useState(() => {
     try {
-      const saved = localStorage.getItem('qs_clients_v1');
+      const saved = localStorage.getItem('qs_users_v1');
       return saved ? JSON.parse(saved) : [];
     } catch {
       return [];
     }
   });
 
-  const [currentClient, setCurrentClient] = useState(() => {
+  const [currentUser, setCurrentUser] = useState(() => {
     try {
-      const saved = sessionStorage.getItem('qs_current_client');
+      const saved = sessionStorage.getItem('qs_current_user');
       return saved ? JSON.parse(saved) : null;
     } catch {
       return null;
@@ -119,15 +119,15 @@ export default function App() {
   const [selectedLocation, setSelectedLocation] = useState('All Qatar');
 
   const [showAuthModal, setShowAuthModal] = useState(false);
-  const [authTab, setAuthTab] = useState('client_register');
+  const [authTab, setAuthTab] = useState('signup');
   const [showPostModal, setShowPostModal] = useState(false);
 
   const [adminEmail, setAdminEmail] = useState('');
   const [adminPass, setAdminPass] = useState('');
 
-  const [clientName, setClientName] = useState('');
-  const [clientContact, setClientContact] = useState('');
-  const [clientPassword, setClientPassword] = useState('');
+  const [signupName, setSignupName] = useState('');
+  const [signupContact, setSignupContact] = useState('');
+  const [signupPassword, setSignupPassword] = useState('');
 
   const [loginContact, setLoginContact] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
@@ -164,24 +164,24 @@ export default function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem('qs_clients_v1', JSON.stringify(clients));
+      localStorage.setItem('qs_users_v1', JSON.stringify(users));
     } catch {
       // ignore storage errors
     }
-  }, [clients]);
+  }, [users]);
 
   useEffect(() => {
-    if (currentClient && currentClient.name) {
+    if (currentUser && currentUser.name) {
       setNewService((prev) => ({
         ...prev,
-        providerEn: prev.providerEn || currentClient.name,
+        providerEn: prev.providerEn || currentUser.name,
         phone:
           prev.phone && prev.phone !== '+974'
             ? prev.phone
-            : currentClient.contact || '+974'
+            : currentUser.contact || '+974'
       }));
     }
-  }, [currentClient]);
+  }, [currentUser]);
 
   const approvedServices = useMemo(() => {
     return services.filter((srv) => {
@@ -204,13 +204,13 @@ export default function App() {
     return services.filter((srv) => srv.status === 'pending');
   }, [services]);
 
-  const handleClientRegisterSubmit = (e) => {
+  const handleSignUpSubmit = (e) => {
     e.preventDefault();
     setAuthError('');
     setAuthSuccess('');
 
-    const normalizedContact = clientContact.trim().toLowerCase();
-    if (!clientName.trim() || !normalizedContact || clientPassword.length < 4) {
+    const normalizedContact = signupContact.trim().toLowerCase();
+    if (!signupName.trim() || !normalizedContact || signupPassword.length < 4) {
       setAuthError(
         lang === 'ar'
           ? 'يرجى إدخال الاسم ورقم الهاتف/البريد وكلمة مرور (4 أحرف على الأقل).'
@@ -228,7 +228,7 @@ export default function App() {
       return;
     }
 
-    const exists = clients.some((c) => c.contact.toLowerCase() === normalizedContact);
+    const exists = users.some((u) => u.contact.toLowerCase() === normalizedContact);
     if (exists) {
       setAuthError(
         lang === 'ar'
@@ -238,26 +238,31 @@ export default function App() {
       return;
     }
 
-    const newClient = {
-      id: 'cli-' + Date.now(),
-      name: clientName.trim(),
-      contact: clientContact.trim(),
-      password: clientPassword,
-      role: 'client'
+    const createdUser = {
+      id: 'usr-' + Date.now(),
+      name: signupName.trim(),
+      contact: signupContact.trim(),
+      password: signupPassword,
+      role: 'member'
     };
 
-    setClients((prev) => [newClient, ...prev]);
-    const sessionClient = { id: newClient.id, name: newClient.name, contact: newClient.contact, role: 'client' };
-    setCurrentClient(sessionClient);
-    sessionStorage.setItem('qs_current_client', JSON.stringify(sessionClient));
+    setUsers((prev) => [createdUser, ...prev]);
+    const sessionUser = {
+      id: createdUser.id,
+      name: createdUser.name,
+      contact: createdUser.contact,
+      role: 'member'
+    };
+    setCurrentUser(sessionUser);
+    sessionStorage.setItem('qs_current_user', JSON.stringify(sessionUser));
 
-    setClientName('');
-    setClientContact('');
-    setClientPassword('');
+    setSignupName('');
+    setSignupContact('');
+    setSignupPassword('');
     setAuthSuccess(
       lang === 'ar'
-        ? 'تم إنشاء حساب العميل وتسجيل الدخول بنجاح!'
-        : 'Client account created and logged in successfully!'
+        ? 'تم إنشاء الحساب وتسجيل الدخول بنجاح!'
+        : 'Account created and logged in successfully!'
     );
 
     setTimeout(() => {
@@ -266,29 +271,34 @@ export default function App() {
     }, 800);
   };
 
-  const handleClientLoginSubmit = (e) => {
+  const handleLoginSubmit = (e) => {
     e.preventDefault();
     setAuthError('');
     setAuthSuccess('');
 
     const normalizedContact = loginContact.trim().toLowerCase();
-    const matched = clients.find(
-      (c) =>
-        c.contact.toLowerCase() === normalizedContact && c.password === loginPassword
+    const matched = users.find(
+      (u) =>
+        u.contact.toLowerCase() === normalizedContact && u.password === loginPassword
     );
 
     if (!matched) {
       setAuthError(
         lang === 'ar'
-          ? 'بيانات حساب العميل غير صحيحة.'
-          : 'Invalid client phone/email or password.'
+          ? 'بيانات الدخول غير صحيحة.'
+          : 'Invalid phone/email or password.'
       );
       return;
     }
 
-    const sessionClient = { id: matched.id, name: matched.name, contact: matched.contact, role: 'client' };
-    setCurrentClient(sessionClient);
-    sessionStorage.setItem('qs_current_client', JSON.stringify(sessionClient));
+    const sessionUser = {
+      id: matched.id,
+      name: matched.name,
+      contact: matched.contact,
+      role: 'member'
+    };
+    setCurrentUser(sessionUser);
+    sessionStorage.setItem('qs_current_user', JSON.stringify(sessionUser));
     setLoginContact('');
     setLoginPassword('');
     setShowAuthModal(false);
@@ -304,8 +314,8 @@ export default function App() {
       adminPass === ADMIN_PASSCODE
     ) {
       setIsAdmin(true);
-      setCurrentClient(null);
-      sessionStorage.removeItem('qs_current_client');
+      setCurrentUser(null);
+      sessionStorage.removeItem('qs_current_user');
       sessionStorage.setItem('qs_admin_logged_in', 'true');
       setShowAuthModal(false);
       setAdminEmail('');
@@ -322,9 +332,9 @@ export default function App() {
 
   const handleLogoutAll = () => {
     setIsAdmin(false);
-    setCurrentClient(null);
+    setCurrentUser(null);
     sessionStorage.removeItem('qs_admin_logged_in');
-    sessionStorage.removeItem('qs_current_client');
+    sessionStorage.removeItem('qs_current_user');
     setViewMode('home');
   };
 
@@ -342,7 +352,7 @@ export default function App() {
       rating: 5.0,
       verified: isAdmin,
       status: isAdmin ? 'approved' : 'pending',
-      submittedByClientId: currentClient ? currentClient.id : null
+      submittedByUserId: currentUser ? currentUser.id : null
     };
 
     setServices((prev) => [created, ...prev]);
@@ -354,9 +364,12 @@ export default function App() {
       location: 'Doha',
       priceEn: '',
       priceAr: '',
-      providerEn: currentClient ? currentClient.name : '',
+      providerEn: currentUser ? currentUser.name : '',
       providerAr: '',
-      phone: currentClient && currentClient.contact.startsWith('+974') ? currentClient.contact : '+974',
+      phone:
+        currentUser && currentUser.contact.startsWith('+974')
+          ? currentUser.contact
+          : '+974',
       descriptionEn: '',
       descriptionAr: ''
     });
@@ -469,11 +482,11 @@ export default function App() {
                   <LogOut className="w-4 h-4" />
                 </button>
               </div>
-            ) : currentClient ? (
+            ) : currentUser ? (
               <div className="flex items-center gap-1.5">
                 <span className="px-3 py-1.5 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/40 text-xs font-semibold flex items-center gap-1.5">
                   <UserCheck className="w-3.5 h-3.5" />
-                  <span>{currentClient.name}</span>
+                  <span>{currentUser.name}</span>
                 </span>
                 <button
                   onClick={handleLogoutAll}
@@ -486,14 +499,14 @@ export default function App() {
             ) : (
               <button
                 onClick={() => {
-                  setAuthTab('client_register');
+                  setAuthTab('signup');
                   setAuthError('');
                   setAuthSuccess('');
                   setShowAuthModal(true);
                 }}
                 className="px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-xs sm:text-sm font-medium border border-slate-700"
               >
-                {lang === 'ar' ? 'تسجيل / دخول' : 'Register / Login'}
+                {lang === 'ar' ? 'تسجيل / دخول' : 'Sign Up / Login'}
               </button>
             )}
 
@@ -522,8 +535,8 @@ export default function App() {
               </h1>
               <p className="text-xs text-slate-400 mt-1">
                 {lang === 'ar'
-                  ? `أنت المسؤول الوحيد. العملاء المسجلون في هذا المتصفح: ${clients.length}`
-                  : `Single-admin control active. Registered clients in this browser: ${clients.length}`}
+                  ? `أنت المسؤول الوحيد. الحسابات المسجلة في هذا المتصفح: ${users.length}`
+                  : `Single-admin control active. Registered accounts in this browser: ${users.length}`}
               </p>
             </div>
             <button
@@ -840,34 +853,34 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => {
-                  setAuthTab('client_register');
+                  setAuthTab('signup');
                   setAuthError('');
                   setAuthSuccess('');
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 ${
-                  authTab === 'client_register'
+                  authTab === 'signup'
                     ? 'bg-amber-400 text-slate-950'
                     : 'bg-slate-800 text-slate-300'
                 }`}
               >
                 <UserPlus className="w-3.5 h-3.5" />
-                <span>{lang === 'ar' ? 'تسجيل عميل جديد' : 'Client Sign Up'}</span>
+                <span>{lang === 'ar' ? 'إنشاء حساب' : 'Sign Up'}</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => {
-                  setAuthTab('client_login');
+                  setAuthTab('login');
                   setAuthError('');
                   setAuthSuccess('');
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold ${
-                  authTab === 'client_login'
+                  authTab === 'login'
                     ? 'bg-sky-500 text-slate-950'
                     : 'bg-slate-800 text-slate-300'
                 }`}
               >
-                {lang === 'ar' ? 'دخول عميل' : 'Client Login'}
+                {lang === 'ar' ? 'تسجيل الدخول' : 'Login'}
               </button>
 
               <button
@@ -888,12 +901,12 @@ export default function App() {
               </button>
             </div>
 
-            {authTab === 'client_register' && (
-              <form onSubmit={handleClientRegisterSubmit} className="space-y-3.5">
+            {authTab === 'signup' && (
+              <form onSubmit={handleSignUpSubmit} className="space-y-3.5">
                 <p className="text-xs text-slate-400">
                   {lang === 'ar'
-                    ? 'أنشئ حساب عميل لإرسال طلبات الخدمات بسهولة. حساب العميل لا يمنح صلاحيات الأدمن.'
-                    : 'Create a client account to submit service listings. Client accounts never have Admin access.'}
+                    ? 'أنشئ حساباً جديداً لإرسال طلبات الخدمات. الحسابات الجديدة لا تملك صلاحيات المسؤول.'
+                    : 'Create an account to submit service listings. New accounts never have Admin access.'}
                 </p>
                 <div>
                   <label className="block text-xs text-slate-300 mb-1">
@@ -902,8 +915,8 @@ export default function App() {
                   <input
                     type="text"
                     required
-                    value={clientName}
-                    onChange={(e) => setClientName(e.target.value)}
+                    value={signupName}
+                    onChange={(e) => setSignupName(e.target.value)}
                     placeholder={lang === 'ar' ? 'مثال: أحمد محمد' : 'e.g. Ahmed Mohamed'}
                     className="w-full px-3.5 py-2 rounded-xl bg-[#070D19] border border-slate-700 text-sm text-white"
                   />
@@ -915,9 +928,9 @@ export default function App() {
                   <input
                     type="text"
                     required
-                    value={clientContact}
-                    onChange={(e) => setClientContact(e.target.value)}
-                    placeholder="+97455123456 or client@mail.com"
+                    value={signupContact}
+                    onChange={(e) => setSignupContact(e.target.value)}
+                    placeholder="+97455123456 or user@mail.com"
                     className="w-full px-3.5 py-2 rounded-xl bg-[#070D19] border border-slate-700 text-sm text-white"
                   />
                 </div>
@@ -928,8 +941,8 @@ export default function App() {
                   <input
                     type="password"
                     required
-                    value={clientPassword}
-                    onChange={(e) => setClientPassword(e.target.value)}
+                    value={signupPassword}
+                    onChange={(e) => setSignupPassword(e.target.value)}
                     placeholder="••••••••"
                     className="w-full px-3.5 py-2 rounded-xl bg-[#070D19] border border-slate-700 text-sm text-white"
                   />
@@ -940,17 +953,17 @@ export default function App() {
                   type="submit"
                   className="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm"
                 >
-                  {lang === 'ar' ? 'إنشاء حساب عميل' : 'Create Client Account'}
+                  {lang === 'ar' ? 'إنشاء حساب' : 'Sign Up'}
                 </button>
               </form>
             )}
 
-            {authTab === 'client_login' && (
-              <form onSubmit={handleClientLoginSubmit} className="space-y-3.5">
+            {authTab === 'login' && (
+              <form onSubmit={handleLoginSubmit} className="space-y-3.5">
                 <p className="text-xs text-slate-400">
                   {lang === 'ar'
-                    ? 'سجل الدخول بحساب العميل الخاص بك.'
-                    : 'Log in with your registered client phone or email.'}
+                    ? 'سجل الدخول بحسابك المسجل.'
+                    : 'Log in with your registered phone or email.'}
                 </p>
                 <div>
                   <label className="block text-xs text-slate-300 mb-1">
@@ -983,7 +996,7 @@ export default function App() {
                   type="submit"
                   className="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm"
                 >
-                  {lang === 'ar' ? 'دخول العميل' : 'Login as Client'}
+                  {lang === 'ar' ? 'تسجيل الدخول' : 'Login'}
                 </button>
               </form>
             )}
