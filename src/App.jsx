@@ -13,7 +13,9 @@ import {
   CheckCircle2,
   Trash2,
   X,
-  SlidersHorizontal
+  SlidersHorizontal,
+  UserPlus,
+  UserCheck
 } from 'lucide-react';
 
 const ADMIN_EMAIL = 'aggoni332@gmail.com';
@@ -79,12 +81,31 @@ const INITIAL_SERVICES = [
 
 export default function App() {
   const [lang, setLang] = useState('en');
+
   const [services, setServices] = useState(() => {
     try {
       const saved = localStorage.getItem('qs_services_main_v1');
       return saved ? JSON.parse(saved) : INITIAL_SERVICES;
     } catch {
       return INITIAL_SERVICES;
+    }
+  });
+
+  const [clients, setClients] = useState(() => {
+    try {
+      const saved = localStorage.getItem('qs_clients_v1');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [currentClient, setCurrentClient] = useState(() => {
+    try {
+      const saved = sessionStorage.getItem('qs_current_client');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
     }
   });
 
@@ -98,12 +119,21 @@ export default function App() {
   const [selectedLocation, setSelectedLocation] = useState('All Qatar');
 
   const [showAuthModal, setShowAuthModal] = useState(false);
-  const [authTab, setAuthTab] = useState('admin');
+  const [authTab, setAuthTab] = useState('client_register');
   const [showPostModal, setShowPostModal] = useState(false);
 
   const [adminEmail, setAdminEmail] = useState('');
   const [adminPass, setAdminPass] = useState('');
+
+  const [clientName, setClientName] = useState('');
+  const [clientContact, setClientContact] = useState('');
+  const [clientPassword, setClientPassword] = useState('');
+
+  const [loginContact, setLoginContact] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+
   const [authError, setAuthError] = useState('');
+  const [authSuccess, setAuthSuccess] = useState('');
 
   const [newService, setNewService] = useState({
     titleEn: '',
@@ -132,6 +162,27 @@ export default function App() {
     }
   }, [services]);
 
+  useEffect(() => {
+    try {
+      localStorage.setItem('qs_clients_v1', JSON.stringify(clients));
+    } catch {
+      // ignore storage errors
+    }
+  }, [clients]);
+
+  useEffect(() => {
+    if (currentClient && currentClient.name) {
+      setNewService((prev) => ({
+        ...prev,
+        providerEn: prev.providerEn || currentClient.name,
+        phone:
+          prev.phone && prev.phone !== '+974'
+            ? prev.phone
+            : currentClient.contact || '+974'
+      }));
+    }
+  }, [currentClient]);
+
   const approvedServices = useMemo(() => {
     return services.filter((srv) => {
       if (srv.status !== 'approved') return false;
@@ -153,13 +204,108 @@ export default function App() {
     return services.filter((srv) => srv.status === 'pending');
   }, [services]);
 
+  const handleClientRegisterSubmit = (e) => {
+    e.preventDefault();
+    setAuthError('');
+    setAuthSuccess('');
+
+    const normalizedContact = clientContact.trim().toLowerCase();
+    if (!clientName.trim() || !normalizedContact || clientPassword.length < 4) {
+      setAuthError(
+        lang === 'ar'
+          ? 'يرجى إدخال الاسم ورقم الهاتف/البريد وكلمة مرور (4 أحرف على الأقل).'
+          : 'Please enter your name, phone/email, and a password (at least 4 characters).'
+      );
+      return;
+    }
+
+    if (normalizedContact === ADMIN_EMAIL.toLowerCase()) {
+      setAuthError(
+        lang === 'ar'
+          ? 'هذا البريد محجوز للمسؤول فقط.'
+          : 'This email is reserved for the Admin only.'
+      );
+      return;
+    }
+
+    const exists = clients.some((c) => c.contact.toLowerCase() === normalizedContact);
+    if (exists) {
+      setAuthError(
+        lang === 'ar'
+          ? 'يوجد حساب مسجل بالفعل بهذا الهاتف أو البريد. يرجى تسجيل الدخول.'
+          : 'An account with this phone or email already exists. Please log in.'
+      );
+      return;
+    }
+
+    const newClient = {
+      id: 'cli-' + Date.now(),
+      name: clientName.trim(),
+      contact: clientContact.trim(),
+      password: clientPassword,
+      role: 'client'
+    };
+
+    setClients((prev) => [newClient, ...prev]);
+    const sessionClient = { id: newClient.id, name: newClient.name, contact: newClient.contact, role: 'client' };
+    setCurrentClient(sessionClient);
+    sessionStorage.setItem('qs_current_client', JSON.stringify(sessionClient));
+
+    setClientName('');
+    setClientContact('');
+    setClientPassword('');
+    setAuthSuccess(
+      lang === 'ar'
+        ? 'تم إنشاء حساب العميل وتسجيل الدخول بنجاح!'
+        : 'Client account created and logged in successfully!'
+    );
+
+    setTimeout(() => {
+      setAuthSuccess('');
+      setShowAuthModal(false);
+    }, 800);
+  };
+
+  const handleClientLoginSubmit = (e) => {
+    e.preventDefault();
+    setAuthError('');
+    setAuthSuccess('');
+
+    const normalizedContact = loginContact.trim().toLowerCase();
+    const matched = clients.find(
+      (c) =>
+        c.contact.toLowerCase() === normalizedContact && c.password === loginPassword
+    );
+
+    if (!matched) {
+      setAuthError(
+        lang === 'ar'
+          ? 'بيانات حساب العميل غير صحيحة.'
+          : 'Invalid client phone/email or password.'
+      );
+      return;
+    }
+
+    const sessionClient = { id: matched.id, name: matched.name, contact: matched.contact, role: 'client' };
+    setCurrentClient(sessionClient);
+    sessionStorage.setItem('qs_current_client', JSON.stringify(sessionClient));
+    setLoginContact('');
+    setLoginPassword('');
+    setShowAuthModal(false);
+  };
+
   const handleAdminLoginSubmit = (e) => {
     e.preventDefault();
+    setAuthError('');
+    setAuthSuccess('');
+
     if (
       adminEmail.trim().toLowerCase() === ADMIN_EMAIL.toLowerCase() &&
       adminPass === ADMIN_PASSCODE
     ) {
       setIsAdmin(true);
+      setCurrentClient(null);
+      sessionStorage.removeItem('qs_current_client');
       sessionStorage.setItem('qs_admin_logged_in', 'true');
       setShowAuthModal(false);
       setAdminEmail('');
@@ -174,9 +320,11 @@ export default function App() {
     }
   };
 
-  const handleAdminLogout = () => {
+  const handleLogoutAll = () => {
     setIsAdmin(false);
+    setCurrentClient(null);
     sessionStorage.removeItem('qs_admin_logged_in');
+    sessionStorage.removeItem('qs_current_client');
     setViewMode('home');
   };
 
@@ -193,7 +341,8 @@ export default function App() {
       whatsapp: cleanPhone,
       rating: 5.0,
       verified: isAdmin,
-      status: isAdmin ? 'approved' : 'pending'
+      status: isAdmin ? 'approved' : 'pending',
+      submittedByClientId: currentClient ? currentClient.id : null
     };
 
     setServices((prev) => [created, ...prev]);
@@ -205,9 +354,9 @@ export default function App() {
       location: 'Doha',
       priceEn: '',
       priceAr: '',
-      providerEn: '',
+      providerEn: currentClient ? currentClient.name : '',
       providerAr: '',
-      phone: '+974',
+      phone: currentClient && currentClient.contact.startsWith('+974') ? currentClient.contact : '+974',
       descriptionEn: '',
       descriptionAr: ''
     });
@@ -313,7 +462,21 @@ export default function App() {
                   </span>
                 </button>
                 <button
-                  onClick={handleAdminLogout}
+                  onClick={handleLogoutAll}
+                  title="Logout"
+                  className="p-2 rounded-lg bg-slate-800 hover:bg-rose-950 text-slate-300 hover:text-rose-300 border border-slate-700"
+                >
+                  <LogOut className="w-4 h-4" />
+                </button>
+              </div>
+            ) : currentClient ? (
+              <div className="flex items-center gap-1.5">
+                <span className="px-3 py-1.5 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/40 text-xs font-semibold flex items-center gap-1.5">
+                  <UserCheck className="w-3.5 h-3.5" />
+                  <span>{currentClient.name}</span>
+                </span>
+                <button
+                  onClick={handleLogoutAll}
                   title="Logout"
                   className="p-2 rounded-lg bg-slate-800 hover:bg-rose-950 text-slate-300 hover:text-rose-300 border border-slate-700"
                 >
@@ -323,13 +486,14 @@ export default function App() {
             ) : (
               <button
                 onClick={() => {
-                  setAuthTab('admin');
+                  setAuthTab('client_register');
                   setAuthError('');
+                  setAuthSuccess('');
                   setShowAuthModal(true);
                 }}
                 className="px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-xs sm:text-sm font-medium border border-slate-700"
               >
-                {lang === 'ar' ? 'دخول / تسجيل' : 'Login / Register'}
+                {lang === 'ar' ? 'تسجيل / دخول' : 'Register / Login'}
               </button>
             )}
 
@@ -358,8 +522,8 @@ export default function App() {
               </h1>
               <p className="text-xs text-slate-400 mt-1">
                 {lang === 'ar'
-                  ? 'أنت المسؤول الوحيد. يمكنك الموافقة على الخدمات الجديدة أو حذف أي خدمة.'
-                  : 'Single-admin control active. Approve pending listings or delete any service.'}
+                  ? `أنت المسؤول الوحيد. العملاء المسجلون في هذا المتصفح: ${clients.length}`
+                  : `Single-admin control active. Registered clients in this browser: ${clients.length}`}
               </p>
             </div>
             <button
@@ -672,36 +836,159 @@ export default function App() {
               <X className="w-5 h-5" />
             </button>
 
-            <div className="flex gap-2 mb-5 border-b border-slate-800 pb-3">
+            <div className="flex flex-wrap gap-2 mb-5 border-b border-slate-800 pb-3">
               <button
+                type="button"
                 onClick={() => {
-                  setAuthTab('admin');
+                  setAuthTab('client_register');
                   setAuthError('');
+                  setAuthSuccess('');
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 ${
-                  authTab === 'admin'
+                  authTab === 'client_register'
                     ? 'bg-amber-400 text-slate-950'
                     : 'bg-slate-800 text-slate-300'
                 }`}
               >
-                <Lock className="w-3.5 h-3.5" />
-                <span>{lang === 'ar' ? 'دخول المسؤول (أنت)' : 'Single Admin Login'}</span>
+                <UserPlus className="w-3.5 h-3.5" />
+                <span>{lang === 'ar' ? 'تسجيل عميل جديد' : 'Client Sign Up'}</span>
               </button>
+
               <button
+                type="button"
                 onClick={() => {
-                  setAuthTab('user');
+                  setAuthTab('client_login');
+                  setAuthError('');
+                  setAuthSuccess('');
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold ${
-                  authTab === 'user'
-                    ? 'bg-slate-700 text-white'
-                    : 'bg-slate-800/60 text-slate-400'
+                  authTab === 'client_login'
+                    ? 'bg-sky-500 text-slate-950'
+                    : 'bg-slate-800 text-slate-300'
                 }`}
               >
-                {lang === 'ar' ? 'زائر / مقدم خدمة' : 'Visitor / Provider'}
+                {lang === 'ar' ? 'دخول عميل' : 'Client Login'}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthTab('admin');
+                  setAuthError('');
+                  setAuthSuccess('');
+                }}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 ${
+                  authTab === 'admin'
+                    ? 'bg-emerald-400 text-slate-950'
+                    : 'bg-slate-800/70 text-slate-400'
+                }`}
+              >
+                <Lock className="w-3.5 h-3.5" />
+                <span>{lang === 'ar' ? 'المسؤول' : 'Single Admin'}</span>
               </button>
             </div>
 
-            {authTab === 'admin' ? (
+            {authTab === 'client_register' && (
+              <form onSubmit={handleClientRegisterSubmit} className="space-y-3.5">
+                <p className="text-xs text-slate-400">
+                  {lang === 'ar'
+                    ? 'أنشئ حساب عميل لإرسال طلبات الخدمات بسهولة. حساب العميل لا يمنح صلاحيات الأدمن.'
+                    : 'Create a client account to submit service listings. Client accounts never have Admin access.'}
+                </p>
+                <div>
+                  <label className="block text-xs text-slate-300 mb-1">
+                    {lang === 'ar' ? 'الاسم الكامل' : 'Full Name'}
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={clientName}
+                    onChange={(e) => setClientName(e.target.value)}
+                    placeholder={lang === 'ar' ? 'مثال: أحمد محمد' : 'e.g. Ahmed Mohamed'}
+                    className="w-full px-3.5 py-2 rounded-xl bg-[#070D19] border border-slate-700 text-sm text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs text-slate-300 mb-1">
+                    {lang === 'ar' ? 'رقم الجوال في قطر أو البريد' : 'Qatar Phone or Email'}
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={clientContact}
+                    onChange={(e) => setClientContact(e.target.value)}
+                    placeholder="+97455123456 or client@mail.com"
+                    className="w-full px-3.5 py-2 rounded-xl bg-[#070D19] border border-slate-700 text-sm text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs text-slate-300 mb-1">
+                    {lang === 'ar' ? 'كلمة المرور' : 'Password'}
+                  </label>
+                  <input
+                    type="password"
+                    required
+                    value={clientPassword}
+                    onChange={(e) => setClientPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className="w-full px-3.5 py-2 rounded-xl bg-[#070D19] border border-slate-700 text-sm text-white"
+                  />
+                </div>
+                {authError && <p className="text-xs text-rose-400">{authError}</p>}
+                {authSuccess && <p className="text-xs text-emerald-400">{authSuccess}</p>}
+                <button
+                  type="submit"
+                  className="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm"
+                >
+                  {lang === 'ar' ? 'إنشاء حساب عميل' : 'Create Client Account'}
+                </button>
+              </form>
+            )}
+
+            {authTab === 'client_login' && (
+              <form onSubmit={handleClientLoginSubmit} className="space-y-3.5">
+                <p className="text-xs text-slate-400">
+                  {lang === 'ar'
+                    ? 'سجل الدخول بحساب العميل الخاص بك.'
+                    : 'Log in with your registered client phone or email.'}
+                </p>
+                <div>
+                  <label className="block text-xs text-slate-300 mb-1">
+                    {lang === 'ar' ? 'رقم الجوال أو البريد' : 'Phone or Email'}
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={loginContact}
+                    onChange={(e) => setLoginContact(e.target.value)}
+                    placeholder="+97455123456"
+                    className="w-full px-3.5 py-2 rounded-xl bg-[#070D19] border border-slate-700 text-sm text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs text-slate-300 mb-1">
+                    {lang === 'ar' ? 'كلمة المرور' : 'Password'}
+                  </label>
+                  <input
+                    type="password"
+                    required
+                    value={loginPassword}
+                    onChange={(e) => setLoginPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className="w-full px-3.5 py-2 rounded-xl bg-[#070D19] border border-slate-700 text-sm text-white"
+                  />
+                </div>
+                {authError && <p className="text-xs text-rose-400">{authError}</p>}
+                <button
+                  type="submit"
+                  className="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm"
+                >
+                  {lang === 'ar' ? 'دخول العميل' : 'Login as Client'}
+                </button>
+              </form>
+            )}
+
+            {authTab === 'admin' && (
               <form onSubmit={handleAdminLoginSubmit} className="space-y-4">
                 <p className="text-xs text-slate-400">
                   {lang === 'ar'
@@ -733,29 +1020,11 @@ export default function App() {
                 {authError && <p className="text-xs text-rose-400">{authError}</p>}
                 <button
                   type="submit"
-                  className="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm"
+                  className="w-full py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-sm"
                 >
                   {lang === 'ar' ? 'تسجيل الدخول كمسؤول' : 'Login as Admin'}
                 </button>
               </form>
-            ) : (
-              <div className="space-y-3">
-                <p className="text-xs text-slate-300 leading-relaxed">
-                  {lang === 'ar'
-                    ? 'لا تحتاج إلى حساب لإدارة الموقع. يمكنك تصفح الخدمات أو إرسال طلب خدمة عبر زر "أضف خدمتك" ليقوم المسؤول بمراجعته.'
-                    : 'No admin access is granted to public accounts. Use "Post Your Service" to submit a listing for Admin approval.'}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowAuthModal(false);
-                    setShowPostModal(true);
-                  }}
-                  className="w-full py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-semibold text-xs"
-                >
-                  {lang === 'ar' ? 'الذهاب إلى إضافة خدمة' : 'Go to Post Your Service'}
-                </button>
-              </div>
             )}
           </div>
         </div>
