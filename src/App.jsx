@@ -525,7 +525,7 @@ export default function App() {
 
   const handleAdminLoginSubmit = (e) => {
     e.preventDefault();
-    if (adminUser === 'admin' && adminPass === 'admin123') {
+    if (adminUser === 'ABDUL GONI' && adminPass === 'AGgoni332') {
       setIsAdminLoggedIn(true);
       setAdminError('');
       setView('admin-dashboard');
