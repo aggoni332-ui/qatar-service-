@@ -565,7 +565,7 @@ export default function App() {
     { id: 'edit-profile', label: 'Edit profile', icon: User },
     { id: 'chat', label: 'Chat', icon: MessageSquare },
     { id: 'notifications', label: 'Notifications (2)', icon: Bell },
-    { id: 'wallet', label: 'Mzad Wallet', icon: Wallet },
+    { id: 'wallet', label: 'Qatar Service Wallet', icon: Wallet },
     { id: 'promoted-ads', label: 'Promoted Ads', icon: TrendingUp },
     { id: 'my-accounts', label: 'My accounts', icon: Users },
     { id: 'blocked-users', label: 'Blocked users', icon: Ban }
@@ -581,7 +581,7 @@ export default function App() {
             <button onClick={() => setShowSmsPopup(false)} className="text-slate-400 hover:text-white">✕</button>
           </div>
           <p className="text-xs text-slate-200 leading-relaxed">
-            Your MZAD Qatar verification code is: <strong className="text-lg text-amber-400 tracking-widest">{generatedOtp}</strong>
+            Your Qatar Service verification code is: <strong className="text-lg text-amber-400 tracking-widest">{generatedOtp}</strong>
           </p>
           <button
             type="button"
@@ -608,7 +608,7 @@ export default function App() {
         {/* Top White Navigation Bar */}
         <div className="bg-white border-b border-slate-200">
           <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
-            {/* Left: Logo + Ads Categories + Mzad Live Auction */}
+            {/* Left: Logo + Ads Categories + Qatar Live Auction */}
             <div className="flex items-center gap-6">
               <button
                 onClick={() => setView('home')}
@@ -618,9 +618,9 @@ export default function App() {
                   <RefreshCw className="w-4 h-4" />
                 </div>
                 <div>
-                  <div className="text-sm font-extrabold leading-none text-[#8d2458]">مزاد قطر</div>
+                  <div className="text-sm font-extrabold leading-none text-[#8d2458]">خدمات قطر</div>
                   <div className="text-[11px] font-bold text-slate-600 tracking-wide">
-                    MZAD<span className="text-[#8d2458]">Qatar</span>
+                    Qatar<span className="text-[#8d2458]">Service</span>
                   </div>
                 </div>
               </button>
@@ -658,7 +658,7 @@ export default function App() {
                 onClick={() => setView('home')}
                 className="hidden md:block text-xs font-semibold text-slate-700 hover:text-[#8d2458] cursor-pointer"
               >
-                {uiLang === 'AR' ? 'مزاد مباشر' : 'Mzad Live Auction'}
+                {uiLang === 'AR' ? 'مزاد قطر المباشر' : 'Qatar Live Auction'}
               </button>
             </div>
 
@@ -1296,9 +1296,9 @@ export default function App() {
                     </h2>
                     <p className="text-xs text-slate-500 max-w-sm mt-1 mb-5">
                       {accountTab === 'wallet'
-                        ? 'Your current Mzad Wallet balance is 0.00 QAR.'
+                        ? 'Your current Qatar Service Wallet balance is 0.00 QAR.'
                         : accountTab === 'notifications'
-                        ? 'You have 2 system notifications: Welcome to MZAD Qatar & Your ad is active.'
+                        ? 'You have 2 system notifications: Welcome to Qatar Service & Your ad is active.'
                         : 'Manage your packages, promotions, and account settings here.'}
                     </p>
                     <button
@@ -1336,7 +1336,7 @@ export default function App() {
               </div>
 
               <div className="text-center md:text-left space-y-3">
-                <div className="text-sm font-bold text-slate-800">Download Mzad Qatar App Now</div>
+                <div className="text-sm font-bold text-slate-800">Download Qatar Service App Now</div>
                 <div className="flex flex-wrap justify-center md:justify-start gap-2.5">
                   <span className="bg-black text-white text-[11px] font-semibold px-3.5 py-2 rounded-lg">
                     App Store
@@ -1609,7 +1609,7 @@ export default function App() {
           <div className="w-14 h-14 rounded-2xl bg-[#8d2458] text-white flex items-center justify-center mx-auto mb-3 shadow-md">
             <RefreshCw className="w-7 h-7" />
           </div>
-          <h2 className="text-2xl font-extrabold text-[#8d2458]">MZAD Qatar</h2>
+          <h2 className="text-2xl font-extrabold text-[#8d2458]">Qatar Service</h2>
           <p className="text-xs text-slate-500 mt-1 mb-6">
             The biggest market to buy and sell in Qatar
           </p>
@@ -2173,11 +2173,11 @@ export default function App() {
             </button>
           </div>
 
-          {/* Mzad Live Auction Section */}
+          {/* Qatar Live Auction Section */}
           <section>
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h2 className="text-xl font-extrabold text-slate-900">Mzad Live Auction</h2>
+                <h2 className="text-xl font-extrabold text-slate-900">Qatar Live Auction</h2>
                 <p className="text-xs text-slate-500">Bid now &amp; win the auction</p>
               </div>
               <button
@@ -2327,7 +2327,7 @@ export default function App() {
       {/* --- FOOTER --- */}
       <footer className="bg-[#333333] text-slate-300 py-10">
         <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
-          <div>Copyright 2010–2026 MzadQatar. All rights reserved.</div>
+          <div>Copyright 2010–2026 QatarService. All rights reserved.</div>
           <div className="flex gap-4">
             <button onClick={() => setView('home')} className="hover:text-white cursor-pointer">Home</button>
             <button onClick={() => openCategoryPage('ALL', 'ALL')} className="hover:text-white cursor-pointer">All Qatar Ads</button>
