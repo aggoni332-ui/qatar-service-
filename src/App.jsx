@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { 
-  Search, User, Plus, Shield, CheckCircle, XCircle, 
-  ChevronDown, ChevronRight, MapPin, Clock, Sparkles, Award, 
-  CreditCard, ArrowLeft, Upload, Eye, Trash2, Edit3,
-  Check, RefreshCw, Phone, Lock, Bell, Megaphone, LogOut,
-  Heart, MessageSquare, Share2, Wallet, TrendingUp, Users, Ban
+  Search, User, Plus, Shield, CheckCircle, 
+  ChevronDown, ChevronRight, Clock, Award, 
+  ArrowLeft, Upload, Trash2, Check, RefreshCw, Phone, 
+  Bell, Megaphone, LogOut, MessageSquare, Wallet, 
+  TrendingUp, Users, Ban, Package, Repeat, BarChart2, Gem,
+  Share2, Smartphone
 } from 'lucide-react';
 
 // --- CATEGORIES WITH REAL THUMBNAIL IMAGES ---
@@ -141,7 +142,7 @@ const INITIAL_ADS = [
     id: 'ad-101',
     ownerPhone: '+97451858791',
     ownerName: 'gias uddin',
-    title: 'all warking construction — tiles, interlock, plaster, gypsum board',
+    title: 'all warking construction',
     titleAr: 'جميع أعمال البناء والتركيب والجبس بورد',
     category: 'SERVICES',
     subcategory: 'Building & Construction Services',
@@ -149,17 +150,62 @@ const INITIAL_ADS = [
     adLang: 'Both',
     city: 'All Qatar',
     price: 100,
-    description: 'Professional tile, interlock, plaster, and gypsum board fixing across All Qatar. Fast and guaranteed work.',
+    description: 'tails,interlock,plaster,zepson bord',
     image: 'https://images.unsplash.com/photo-1581094794329-c8112a89af12?auto=format&fit=crop&w=600&q=80',
     promotion: 'VIP',
     status: 'approved',
-    views: 142,
-    likes: 18,
+    approvalLabel: 'Approved',
+    views: 3,
+    likes: 0,
     expiresIn: '29 days',
     createdAt: '2 hours ago'
   },
   {
     id: 'ad-102',
+    ownerPhone: '+97451858791',
+    ownerName: 'gias uddin',
+    title: 'Maintenance Services',
+    titleAr: 'خدمات الصيانة وترميم الفلل',
+    category: 'SERVICES',
+    subcategory: 'Building & Construction Services',
+    adType: 'Display',
+    adLang: 'Both',
+    city: 'Doha',
+    price: 51858791,
+    description: 'We provide all kinds of maintenance services including Electrical, Plumbing, Carpentry, Painting, Door & Window Repair, Aluminum Works, Installation, and...',
+    image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=600&q=80',
+    promotion: 'Normal',
+    status: 'approved',
+    approvalLabel: 'Approved',
+    views: 18,
+    likes: 0,
+    expiresIn: '29 days',
+    createdAt: '1 day ago'
+  },
+  {
+    id: 'ad-102b',
+    ownerPhone: '+97451858791',
+    ownerName: 'gias uddin',
+    title: 'Construction & Maintenance Servic',
+    titleAr: 'خدمات البناء والصيانة والتركيب',
+    category: 'SERVICES',
+    subcategory: 'Building & Construction Services',
+    adType: 'Display',
+    adLang: 'Both',
+    city: 'Doha',
+    price: 111,
+    description: 'We provide all kinds of construction and maintenance work • Tiles fixing (floor & wall) • Exterior fixing • Marble & ceramic installation • Bathroom renovation •...',
+    image: 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=600&q=80',
+    promotion: 'Normal',
+    status: 'approved',
+    approvalLabel: 'Expired',
+    views: 215,
+    likes: 0,
+    expiresIn: 'Expired',
+    createdAt: '30 days ago'
+  },
+  {
+    id: 'ad-103',
     ownerPhone: '+97466789012',
     ownerName: 'Ahmed Al-Thani',
     title: 'Luxury 3BHK Apartment for Rent in Lusail Marina',
@@ -174,31 +220,11 @@ const INITIAL_ADS = [
     image: 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=600&q=80',
     promotion: 'Gold',
     status: 'approved',
+    approvalLabel: 'Approved',
     views: 310,
     likes: 42,
     expiresIn: '25 days',
     createdAt: '4 hours ago'
-  },
-  {
-    id: 'ad-103',
-    ownerPhone: '+97433445566',
-    ownerName: 'Doha Cool Tech',
-    title: 'Split AC Maintenance & Gas Refill 24/7 All Qatar',
-    titleAr: 'صيانة مكيفات سبليت وتعبئة غاز 24/7 جميع مناطق قطر',
-    category: 'SERVICES',
-    subcategory: 'Air Conditioner',
-    adType: 'Display',
-    adLang: 'Both',
-    city: 'All Qatar',
-    price: 80,
-    description: 'Fast home service for all AC brands. Genuine spare parts and warranty.',
-    image: 'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=600&q=80',
-    promotion: 'Silver',
-    status: 'approved',
-    views: 95,
-    likes: 11,
-    expiresIn: '20 days',
-    createdAt: '5 hours ago'
   },
   {
     id: 'ad-104',
@@ -216,30 +242,10 @@ const INITIAL_ADS = [
     image: 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=600&q=80',
     promotion: 'Gold',
     status: 'approved',
+    approvalLabel: 'Approved',
     views: 520,
     likes: 64,
     expiresIn: '28 days',
-    createdAt: '1 day ago'
-  },
-  {
-    id: 'ad-105',
-    ownerPhone: '+97477112233',
-    ownerName: 'iStore Doha',
-    title: 'iPhone 16 Pro Max 256GB Desert Titanium Sealed',
-    titleAr: 'ايفون 16 برو ماكس 256 جيجا جديد',
-    category: 'ELECTRONICS',
-    subcategory: 'Mobiles',
-    adType: 'Display',
-    adLang: 'English',
-    city: 'Al Rayyan',
-    price: 4350,
-    description: 'Brand new sealed box with 1 year Apple Qatar warranty and free delivery.',
-    image: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=600&q=80',
-    promotion: 'Normal',
-    status: 'approved',
-    views: 184,
-    likes: 22,
-    expiresIn: '18 days',
     createdAt: '1 day ago'
   }
 ];
@@ -248,9 +254,7 @@ const PROMO_PLANS = [
   {
     id: 'VIP',
     name: 'VIP',
-    badge: 'New',
     desc: 'VIP ad will appear on top of all ads, takes 2 ads space in case of grid view.',
-    views: 'x50',
     rate15: 100.00,
     rate30: 85.00,
     color: 'from-amber-500 to-yellow-600'
@@ -258,9 +262,7 @@ const PROMO_PLANS = [
   {
     id: 'Gold',
     name: 'Gold',
-    badge: '',
     desc: 'Gold featured ad will always shown at top of category',
-    views: 'x20',
     rate15: 66.67,
     rate30: 58.33,
     color: 'from-yellow-400 to-amber-500'
@@ -268,9 +270,7 @@ const PROMO_PLANS = [
   {
     id: 'Silver',
     name: 'Silver',
-    badge: '',
     desc: 'Silver featured ad will always shown between ads as you scroll down',
-    views: 'x10',
     rate15: 33.33,
     rate30: 28.00,
     color: 'from-slate-300 to-slate-400'
@@ -278,9 +278,7 @@ const PROMO_PLANS = [
   {
     id: 'Banners',
     name: 'Banners',
-    badge: '',
     desc: 'Upload your banner in the next steps and get approved during 48 hours.',
-    views: 'x100',
     rate15: 150.00,
     rate30: 130.00,
     color: 'from-rose-500 to-pink-600'
@@ -288,16 +286,13 @@ const PROMO_PLANS = [
   {
     id: 'Reposts',
     name: 'Reposts',
-    badge: '',
     desc: 'Get the ability to repost and push your ad back to the top of the Normal listings to gets fresh visibility',
-    views: 'x5',
     rate15: 15.00,
     rate30: 12.00,
     color: 'from-sky-400 to-blue-500'
   }
 ];
 
-// Included "All Qatar" at the very top as requested
 const CITIES = [
   'All Qatar',
   'Doha',
@@ -312,9 +307,10 @@ const CITIES = [
 
 export default function App() {
   // Navigation & Global State
-  // Views: 'home' | 'category-browse' | 'login' | 'admin-login' | 'admin-dashboard' | 'post-ad' | 'promote-ad' | 'my-ads' | 'edit-profile'
-  const [view, setView] = useState('home');
-  const [uiLang, setUiLang] = useState('EN'); // 'EN' | 'AR'
+  const [view, setView] = useState('home'); // 'home' | 'category-browse' | 'login' | 'admin-login' | 'admin-dashboard' | 'post-ad' | 'promote-ad' | 'account'
+  const [accountTab, setAccountTab] = useState('my-ads');
+
+  const [uiLang, setUiLang] = useState('EN');
   const [searchQuery, setSearchQuery] = useState('');
   const [cityFilter, setCityFilter] = useState('All Qatar');
   const [activeBrowseCategory, setActiveBrowseCategory] = useState('ALL');
@@ -328,7 +324,7 @@ export default function App() {
     name: 'gias uddin',
     phone: '+97451858791',
     email: 'mohammadabdulgonil040@gmail.com',
-    address: 'Doha, Qatar',
+    address: '0',
     bio: 'No description',
     avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80',
     memberSince: '1 year ago'
@@ -340,7 +336,7 @@ export default function App() {
   const [adminPass, setAdminPass] = useState('');
   const [adminError, setAdminError] = useState('');
 
-  // OTP Login Flow State (With Live Simulated SMS Banner)
+  // OTP Login Flow State
   const [loginStep, setLoginStep] = useState(1);
   const [phoneInput, setPhoneInput] = useState('');
   const [generatedOtp, setGeneratedOtp] = useState('');
@@ -352,10 +348,13 @@ export default function App() {
   const [ads, setAds] = useState(INITIAL_ADS);
   const [auctions, setAuctions] = useState(INITIAL_AUCTIONS);
   const [selectedAdDetail, setSelectedAdDetail] = useState(null);
-  const [myAdsTab, setMyAdsTab] = useState('Active');
+  const [editingAdModal, setEditingAdModal] = useState(null);
+  const [myAdsFilterTab, setMyAdsFilterTab] = useState('Active');
   const [myAdsSearch, setMyAdsSearch] = useState('');
+  const [selectAdsMode, setSelectAdsMode] = useState(false);
+  const [selectedAdIds, setSelectedAdIds] = useState([]);
 
-  // Post Ad Multi-Step State (Step 1 -> Step 2 -> Step 3)
+  // Post Ad Multi-Step State
   const [postStep, setPostStep] = useState(1);
   const [catSearch, setCatSearch] = useState('');
   const [newAdData, setNewAdData] = useState({
@@ -364,7 +363,6 @@ export default function App() {
     subcategory: '',
     adType: 'Display',
     city: 'All Qatar',
-    locationPin: { x: 52, y: 48, label: 'All Qatar' },
     title: '',
     titleAr: '',
     price: '',
@@ -375,11 +373,8 @@ export default function App() {
 
   // Promote Ad & Payment State
   const [selectedPromoType, setSelectedPromoType] = useState('Gold');
-  const [displayPosition, setDisplayPosition] = useState('All subcategories');
   const [promoDays, setPromoDays] = useState(15);
-  const [planCount, setPlanCount] = useState(1);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState('card');
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
 
@@ -438,12 +433,19 @@ export default function App() {
     triggerToast('Logged out successfully.');
   };
 
-  // --- NAVIGATION TO CATEGORY BROWSE ---
+  // --- NAVIGATION HELPERS ---
   const openCategoryPage = (mainCat, subCat = 'ALL') => {
     setActiveBrowseCategory(mainCat);
     setActiveBrowseSubcategory(subCat);
     setShowMegaMenu(false);
     setView('category-browse');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const openAccountSection = (tabName) => {
+    setAccountTab(tabName);
+    setShowUserDropdown(false);
+    setView('account');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -488,9 +490,10 @@ export default function App() {
       image: newAdData.image,
       promotion: 'Normal',
       status: 'approved',
+      approvalLabel: 'Approved',
       views: 1,
       likes: 0,
-      expiresIn: '30 days',
+      expiresIn: '29 days',
       createdAt: 'Just now'
     };
     setAds([createdAd, ...ads]);
@@ -500,7 +503,7 @@ export default function App() {
 
   const activePlanObj = PROMO_PLANS.find((p) => p.id === selectedPromoType) || PROMO_PLANS[1];
   const dailyRate = promoDays === 15 ? activePlanObj.rate15 : activePlanObj.rate30;
-  const totalPromoPrice = Math.round(dailyRate * promoDays * planCount);
+  const totalPromoPrice = Math.round(dailyRate * promoDays);
 
   const handleConfirmPayment = () => {
     setIsProcessingPayment(true);
@@ -510,16 +513,16 @@ export default function App() {
       setAds((prevAds) =>
         prevAds.map((ad) =>
           ad.id === draftAdId
-            ? { ...ad, promotion: selectedPromoType, status: 'approved', expiresIn: `${promoDays} days` }
+            ? { ...ad, promotion: selectedPromoType, status: 'approved', approvalLabel: 'Approved', expiresIn: `${promoDays} days` }
             : ad
         )
       );
       triggerToast(`Payment of ${totalPromoPrice} QAR successful! Your ${selectedPromoType} ad is now LIVE.`);
-      setView('home');
+      setView('account');
+      setAccountTab('my-ads');
     }, 1000);
   };
 
-  // --- ADMIN LOGIN ---
   const handleAdminLoginSubmit = (e) => {
     e.preventDefault();
     if (adminUser === 'admin' && adminPass === 'admin123') {
@@ -555,8 +558,21 @@ export default function App() {
       ad.title.toLowerCase().includes(myAdsSearch.toLowerCase())
   );
 
+  // Exact Sidebar Menu Items from Image 2
+  const ACCOUNT_MENU_ITEMS = [
+    { id: 'my-ads', label: `My ads (${userMyAds.length})`, icon: Megaphone },
+    { id: 'paid-packages', label: 'Paid packages', icon: Gem },
+    { id: 'edit-profile', label: 'Edit profile', icon: User },
+    { id: 'chat', label: 'Chat', icon: MessageSquare },
+    { id: 'notifications', label: 'Notifications (2)', icon: Bell },
+    { id: 'wallet', label: 'Mzad Wallet', icon: Wallet },
+    { id: 'promoted-ads', label: 'Promoted Ads', icon: TrendingUp },
+    { id: 'my-accounts', label: 'My accounts', icon: Users },
+    { id: 'blocked-users', label: 'Blocked users', icon: Ban }
+  ];
+
   return (
-    <div dir={uiLang === 'AR' ? 'rtl' : 'ltr'} className="min-h-screen bg-[#f6f6f6] text-slate-800 font-sans">
+    <div dir={uiLang === 'AR' ? 'rtl' : 'ltr'} className="min-h-screen bg-[#f5f5f5] text-slate-800 font-sans">
       {/* LIVE SIMULATED PHONE SMS NOTIFICATION FOR OTP */}
       {showSmsPopup && generatedOtp && (
         <div className="fixed top-24 right-5 z-50 max-w-xs w-full bg-slate-900 text-white p-4 rounded-2xl shadow-2xl border border-slate-700">
@@ -586,199 +602,822 @@ export default function App() {
       )}
 
       {/* ===================================================================== */}
-      {/* TOP HEADER (MZAD QATAR EXACT LAYOUT)                                  */}
+      {/* TOP HEADER + MAROON FULL-WIDTH SEARCH BAR STRIP (EXACT MATCH IMAGE 2) */}
       {/* ===================================================================== */}
-      <header className="bg-white border-b border-slate-200 sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 h-20 flex items-center justify-between gap-3">
-          {/* Left: Logo + Ads Categories + Live Auction */}
-          <div className="flex items-center gap-5">
-            <button
-              onClick={() => setView('home')}
-              className="flex items-center gap-2.5 text-left cursor-pointer"
-            >
-              <div className="w-10 h-10 rounded-xl bg-[#8d2458] flex items-center justify-center text-white shadow-xs">
-                <RefreshCw className="w-5 h-5" />
-              </div>
-              <div>
-                <div className="text-base font-extrabold leading-none text-[#8d2458]">مزاد قطر</div>
-                <div className="text-xs font-bold text-slate-600 tracking-wide">
-                  MZAD<span className="text-[#8d2458]">Qatar</span>
-                </div>
-              </div>
-            </button>
-
-            {/* Ads Categories Dropdown */}
-            <div className="relative hidden lg:block">
+      <header className="sticky top-0 z-40 shadow-xs">
+        {/* Top White Navigation Bar */}
+        <div className="bg-white border-b border-slate-200">
+          <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+            {/* Left: Logo + Ads Categories + Mzad Live Auction */}
+            <div className="flex items-center gap-6">
               <button
-                onClick={() => setShowMegaMenu(!showMegaMenu)}
-                className="flex items-center gap-1 text-sm font-semibold text-slate-700 hover:text-[#8d2458] py-2 px-2.5 rounded-lg hover:bg-slate-50 cursor-pointer"
+                onClick={() => setView('home')}
+                className="flex items-center gap-2.5 text-left cursor-pointer"
               >
-                <span>{uiLang === 'AR' ? 'أقسام الإعلانات' : 'Ads Categories'}</span>
-                <ChevronDown className="w-4 h-4" />
+                <div className="w-9 h-9 rounded-xl bg-[#8d2458] flex items-center justify-center text-white shadow-xs">
+                  <RefreshCw className="w-4 h-4" />
+                </div>
+                <div>
+                  <div className="text-sm font-extrabold leading-none text-[#8d2458]">مزاد قطر</div>
+                  <div className="text-[11px] font-bold text-slate-600 tracking-wide">
+                    MZAD<span className="text-[#8d2458]">Qatar</span>
+                  </div>
+                </div>
               </button>
 
-              {showMegaMenu && (
-                <div
-                  onMouseLeave={() => setShowMegaMenu(false)}
-                  className="absolute top-full left-0 mt-1 w-[540px] bg-white rounded-xl shadow-2xl border border-slate-200 p-4 grid grid-cols-2 gap-2 z-50"
-                >
-                  {CATEGORIES.map((cat) => (
-                    <button
-                      key={cat.id}
-                      onClick={() => openCategoryPage(cat.name, 'ALL')}
-                      className="flex items-center justify-between p-2.5 rounded-lg hover:bg-[#8d2458] hover:text-white text-left transition group cursor-pointer"
-                    >
-                      <span className="text-sm font-medium">{uiLang === 'AR' ? cat.nameAr : cat.name}</span>
-                      <ChevronRight className="w-4 h-4 opacity-50 group-hover:opacity-100" />
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <button
-              onClick={() => setView('home')}
-              className="hidden xl:block text-sm font-semibold text-slate-700 hover:text-[#8d2458] cursor-pointer"
-            >
-              {uiLang === 'AR' ? 'مزاد مباشر' : 'Mzad Live Auction'}
-            </button>
-          </div>
-
-          {/* Center: Search Bar + All Qatar Location Selector */}
-          <div className="flex-1 max-w-lg hidden md:flex items-center bg-[#f3f4f6] border border-slate-200 rounded-lg overflow-hidden">
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && setView('category-browse')}
-              placeholder={uiLang === 'AR' ? 'ابحث في قطر...' : 'Search'}
-              className="w-full bg-transparent py-2 px-3.5 text-sm focus:outline-none"
-            />
-            <select
-              value={cityFilter}
-              onChange={(e) => setCityFilter(e.target.value)}
-              className="bg-transparent border-l border-slate-300 px-2.5 py-2 text-xs font-semibold text-slate-600 focus:outline-none cursor-pointer"
-            >
-              {CITIES.map((c) => (
-                <option key={c} value={c}>{c}</option>
-              ))}
-            </select>
-            <button
-              onClick={() => setView('category-browse')}
-              className="px-3 text-slate-500 hover:text-[#8d2458] cursor-pointer"
-            >
-              <Search className="w-4 h-4" />
-            </button>
-          </div>
-
-          {/* Right: Admin Login, Notification Bell, User Dropdown (My ads / Edit profile / Logout), AR/EN, Add advertise */}
-          <div className="flex items-center gap-2.5 sm:gap-3">
-            {/* Admin Login Button */}
-            <button
-              onClick={() => setView(isAdminLoggedIn ? 'admin-dashboard' : 'admin-login')}
-              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer"
-            >
-              <Shield className="w-3.5 h-3.5 text-[#8d2458]" />
-              <span>{isAdminLoggedIn ? 'Admin Panel' : 'Admin Login'}</span>
-            </button>
-
-            {isUserLoggedIn ? (
-              <>
-                {/* Notification Bell with Badge (2) */}
+              {/* Ads Categories Dropdown */}
+              <div className="relative hidden md:block">
                 <button
-                  onClick={() => setView('my-ads')}
-                  className="relative p-2 text-slate-600 hover:text-[#8d2458] cursor-pointer"
-                  title="Notifications"
+                  onClick={() => setShowMegaMenu(!showMegaMenu)}
+                  className="flex items-center gap-1 text-xs font-semibold text-slate-700 hover:text-[#8d2458] py-2 px-2 rounded-lg hover:bg-slate-50 cursor-pointer"
                 >
-                  <Bell className="w-5 h-5" />
-                  <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-[#e04f5f] text-white text-[10px] font-bold flex items-center justify-center">
-                    2
-                  </span>
+                  <span>{uiLang === 'AR' ? 'أقسام الإعلانات' : 'Ads Categories'}</span>
+                  <ChevronDown className="w-3.5 h-3.5" />
                 </button>
 
-                {/* User Account Icon with Exact Dropdown (My ads, Edit profile, Logout) */}
-                <div className="relative">
-                  <button
-                    onClick={() => setShowUserDropdown(!showUserDropdown)}
-                    className="flex items-center gap-1.5 p-2 rounded-lg hover:bg-slate-100 text-slate-700 cursor-pointer"
+                {showMegaMenu && (
+                  <div
+                    onMouseLeave={() => setShowMegaMenu(false)}
+                    className="absolute top-full left-0 mt-1 w-[540px] bg-white rounded-xl shadow-2xl border border-slate-200 p-4 grid grid-cols-2 gap-2 z-50"
                   >
-                    <User className="w-5 h-5" />
-                    <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+                    {CATEGORIES.map((cat) => (
+                      <button
+                        key={cat.id}
+                        onClick={() => openCategoryPage(cat.name, 'ALL')}
+                        className="flex items-center justify-between p-2.5 rounded-lg hover:bg-[#8d2458] hover:text-white text-left transition group cursor-pointer"
+                      >
+                        <span className="text-sm font-medium">{uiLang === 'AR' ? cat.nameAr : cat.name}</span>
+                        <ChevronRight className="w-4 h-4 opacity-50 group-hover:opacity-100" />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <button
+                onClick={() => setView('home')}
+                className="hidden md:block text-xs font-semibold text-slate-700 hover:text-[#8d2458] cursor-pointer"
+              >
+                {uiLang === 'AR' ? 'مزاد مباشر' : 'Mzad Live Auction'}
+              </button>
+            </div>
+
+            {/* Right: Admin Login, Notification Bell, User Dropdown, AR/EN, Add advertise */}
+            <div className="flex items-center gap-2.5 sm:gap-3.5">
+              <button
+                onClick={() => setView(isAdminLoggedIn ? 'admin-dashboard' : 'admin-login')}
+                className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold border border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer"
+              >
+                <Shield className="w-3.5 h-3.5 text-[#8d2458]" />
+                <span>{isAdminLoggedIn ? 'Admin Panel' : 'Admin Login'}</span>
+              </button>
+
+              {isUserLoggedIn ? (
+                <>
+                  <button
+                    onClick={() => openAccountSection('notifications')}
+                    className="relative p-2 text-slate-600 hover:text-[#8d2458] cursor-pointer"
+                    title="Notifications"
+                  >
+                    <Bell className="w-5 h-5" />
+                    <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-[#e04f5f] text-white text-[10px] font-bold flex items-center justify-center">
+                      2
+                    </span>
                   </button>
 
-                  {showUserDropdown && (
-                    <div
-                      onMouseLeave={() => setShowUserDropdown(false)}
-                      className="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-2xl border border-slate-100 py-2 z-50"
+                  {/* User Account Icon with Exact Dropdown (My ads, Edit profile, Logout) */}
+                  <div className="relative">
+                    <button
+                      onClick={() => setShowUserDropdown(!showUserDropdown)}
+                      className="flex items-center gap-1 p-1.5 rounded-lg hover:bg-slate-100 text-slate-700 cursor-pointer"
                     >
-                      <div className="px-4 py-2 border-b border-slate-100">
-                        <div className="text-xs font-bold text-slate-900">{userProfile.name}</div>
-                        <div className="text-[11px] text-slate-500">{userProfile.phone}</div>
+                      <User className="w-5 h-5" />
+                      <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+                    </button>
+
+                    {showUserDropdown && (
+                      <div
+                        onMouseLeave={() => setShowUserDropdown(false)}
+                        className="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-2xl border border-slate-100 py-2 z-50"
+                      >
+                        <button
+                          onClick={() => openAccountSection('my-ads')}
+                          className="w-full px-4 py-3 text-left text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-3 cursor-pointer"
+                        >
+                          <Megaphone className="w-4 h-4 text-slate-400" />
+                          <span>My ads</span>
+                        </button>
+
+                        <button
+                          onClick={() => openAccountSection('edit-profile')}
+                          className="w-full px-4 py-3 text-left text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-3 border-b border-slate-100 cursor-pointer"
+                        >
+                          <User className="w-4 h-4 text-slate-400" />
+                          <span>Edit profile</span>
+                        </button>
+
+                        <button
+                          onClick={handleLogoutUser}
+                          className="w-full px-4 py-3 text-left text-sm text-slate-600 hover:bg-red-50 hover:text-red-600 flex items-center gap-3 cursor-pointer"
+                        >
+                          <LogOut className="w-4 h-4 text-slate-400" />
+                          <span>Logout</span>
+                        </button>
                       </div>
+                    )}
+                  </div>
+                </>
+              ) : (
+                <button
+                  onClick={() => { setLoginStep(1); setView('login'); }}
+                  className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-[#8d2458] px-2.5 py-2 rounded-lg hover:bg-slate-50 cursor-pointer"
+                >
+                  <User className="w-4 h-4" />
+                  <span>{uiLang === 'AR' ? 'دخول' : 'Login'}</span>
+                </button>
+              )}
 
-                      <button
-                        onClick={() => { setShowUserDropdown(false); setView('my-ads'); }}
-                        className="w-full px-4 py-3 text-left text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-3 cursor-pointer"
-                      >
-                        <Megaphone className="w-4 h-4 text-slate-400" />
-                        <span>My ads</span>
-                      </button>
-
-                      <button
-                        onClick={() => { setShowUserDropdown(false); setView('edit-profile'); }}
-                        className="w-full px-4 py-3 text-left text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-3 border-b border-slate-100 cursor-pointer"
-                      >
-                        <User className="w-4 h-4 text-slate-400" />
-                        <span>Edit profile</span>
-                      </button>
-
-                      <button
-                        onClick={handleLogoutUser}
-                        className="w-full px-4 py-3 text-left text-sm text-slate-600 hover:bg-red-50 hover:text-red-600 flex items-center gap-3 cursor-pointer"
-                      >
-                        <LogOut className="w-4 h-4 text-slate-400" />
-                        <span>Logout</span>
-                      </button>
-                    </div>
-                  )}
-                </div>
-              </>
-            ) : (
               <button
-                onClick={() => { setLoginStep(1); setView('login'); }}
-                className="flex items-center gap-1.5 text-sm font-semibold text-slate-700 hover:text-[#8d2458] px-2.5 py-2 rounded-lg hover:bg-slate-50 cursor-pointer"
+                onClick={() => setUiLang(uiLang === 'EN' ? 'AR' : 'EN')}
+                className="px-2 py-1 text-xs font-bold text-slate-700 hover:bg-slate-100 rounded cursor-pointer"
               >
-                <User className="w-4 h-4" />
-                <span>{uiLang === 'AR' ? 'دخول' : 'Login'}</span>
+                {uiLang === 'EN' ? 'AR' : 'EN'}
               </button>
-            )}
 
-            {/* AR / EN Toggle */}
-            <button
-              onClick={() => setUiLang(uiLang === 'EN' ? 'AR' : 'EN')}
-              className="px-2 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 rounded cursor-pointer"
-            >
-              {uiLang === 'EN' ? 'AR' : 'EN'}
-            </button>
+              <button
+                onClick={handleStartAddAdvertise}
+                className="bg-[#8d2458] hover:bg-[#731c47] text-white text-xs font-semibold px-4 py-2 rounded-md shadow-xs flex items-center gap-1.5 transition cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>{uiLang === 'AR' ? 'أضف إعلان' : 'Add advertise'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
 
-            {/* Add Advertise Button */}
+        {/* Full-Width Maroon Search Strip (Exact Match to Image 2) */}
+        <div className="bg-[#8d2458] py-2.5 px-4">
+          <div className="max-w-4xl mx-auto flex items-center gap-2">
+            <div className="flex-1 flex items-center bg-white rounded-md overflow-hidden h-9 shadow-xs">
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && setView('category-browse')}
+                placeholder={uiLang === 'AR' ? 'ابحث في قطر...' : 'Search'}
+                className="w-full px-3.5 text-xs text-slate-800 focus:outline-none"
+              />
+              <select
+                value={cityFilter}
+                onChange={(e) => setCityFilter(e.target.value)}
+                className="bg-slate-50 border-l border-slate-200 px-2.5 h-full text-[11px] font-semibold text-slate-600 focus:outline-none cursor-pointer"
+              >
+                {CITIES.map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+              </select>
+            </div>
             <button
-              onClick={handleStartAddAdvertise}
-              className="bg-[#8d2458] hover:bg-[#731c47] text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-lg shadow-xs flex items-center gap-1.5 transition cursor-pointer"
+              onClick={() => setView('category-browse')}
+              className="w-9 h-9 bg-white rounded-md flex items-center justify-center text-slate-500 hover:text-[#8d2458] shadow-xs shrink-0 cursor-pointer"
+              title="Search"
             >
-              <Plus className="w-4 h-4" />
-              <span>{uiLang === 'AR' ? 'أضف إعلان' : 'Add advertise'}</span>
+              <Search className="w-4 h-4" />
             </button>
           </div>
         </div>
       </header>
 
       {/* ===================================================================== */}
-      {/* VIEW: CATEGORY BROWSE PAGE (CLICK ANY CATEGORY TO SEE PEOPLE'S POSTS) */}
+      {/* VIEW: ACCOUNT DASHBOARD (EXACT MATCH TO IMAGE 2: SIDEBAR + MY ADS)    */}
+      {/* ===================================================================== */}
+      {view === 'account' && (
+        <div className="bg-[#f5f5f5]">
+          <div className="max-w-6xl mx-auto px-4 py-5">
+            {/* Breadcrumb: Home > My account */}
+            <div className="text-[11px] text-slate-500 mb-5 flex items-center gap-2">
+              <button onClick={() => setView('home')} className="hover:underline cursor-pointer">
+                Home
+              </button>
+              <span>&gt;</span>
+              <span className="text-slate-700">My account</span>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              {/* LEFT SIDEBAR (3.5 / 4 COLUMNS) - EXACT MZAD QATAR STRUCTURE */}
+              <div className="lg:col-span-4 space-y-4">
+                {/* 1. Top Profile Card */}
+                <div className="bg-white rounded-xl border border-slate-200/80 p-5">
+                  <div className="flex flex-col items-center text-center">
+                    <img
+                      src={userProfile.avatar}
+                      alt={userProfile.name}
+                      className="w-20 h-20 rounded-full object-cover border-2 border-slate-100 mb-3"
+                    />
+                    <h2 className="text-base font-bold text-slate-900">{userProfile.name}</h2>
+                    <p className="text-[11px] text-slate-400 mt-1">{userProfile.bio || 'No description'}</p>
+                    <p className="text-[11px] text-slate-600 mt-0.5">{userProfile.phone}</p>
+                    <p className="text-[11px] text-slate-400 mt-0.5">
+                      Member since: <span className="text-slate-600">{userProfile.memberSince}</span>
+                    </p>
+                  </div>
+
+                  {/* Stats 2x2 Grid */}
+                  <div className="grid grid-cols-2 gap-y-3 gap-x-4 mt-4 pt-4 border-t border-slate-100 text-xs">
+                    <div>
+                      <div className="text-slate-400 text-[11px]">Followers</div>
+                      <div className="font-bold text-slate-800 mt-0.5">0</div>
+                    </div>
+                    <div>
+                      <div className="text-slate-400 text-[11px]">Following</div>
+                      <div className="font-bold text-slate-800 mt-0.5">0</div>
+                    </div>
+                    <div>
+                      <div className="text-slate-400 text-[11px]">Published ads</div>
+                      <div className="font-bold text-slate-800 mt-0.5 flex items-center gap-1">
+                        <span>{userMyAds.length} / 456</span>
+                        <ChevronDown className="w-3 h-3 text-slate-400" />
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-slate-400 text-[11px]">Repost interval</div>
+                      <div className="font-bold text-slate-800 mt-0.5 flex items-center gap-1">
+                        <span>7 days</span>
+                        <ChevronDown className="w-3 h-3 text-slate-400" />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Action Rows: Ads packages, Promote Ad, Upgrade repost, Account overview */}
+                  <div className="mt-4 pt-3 border-t border-slate-100 divide-y divide-slate-100 text-xs text-slate-600">
+                    <button
+                      onClick={() => setAccountTab('paid-packages')}
+                      className="w-full py-2.5 flex items-center justify-between hover:text-[#8d2458] cursor-pointer"
+                    >
+                      <span>Ads packages</span>
+                      <Package className="w-4 h-4 text-slate-400" />
+                    </button>
+                    <button
+                      onClick={() => setView('promote-ad')}
+                      className="w-full py-2.5 flex items-center justify-between hover:text-[#8d2458] cursor-pointer"
+                    >
+                      <span>Promote Ad</span>
+                      <TrendingUp className="w-4 h-4 text-slate-400" />
+                    </button>
+                    <button
+                      onClick={() => triggerToast('Repost interval upgraded!')}
+                      className="w-full py-2.5 flex items-center justify-between hover:text-[#8d2458] cursor-pointer"
+                    >
+                      <span>Upgrade repost</span>
+                      <Repeat className="w-4 h-4 text-slate-400" />
+                    </button>
+                    <button
+                      onClick={() => setAccountTab('my-ads')}
+                      className="w-full py-2.5 flex items-center justify-between hover:text-[#8d2458] cursor-pointer"
+                    >
+                      <span>Account overview</span>
+                      <BarChart2 className="w-4 h-4 text-slate-400" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* 2. Exact Navigation Menu Card (From Image 2) */}
+                <div className="bg-white rounded-xl border border-slate-200/80 overflow-hidden divide-y divide-slate-100 text-xs">
+                  {ACCOUNT_MENU_ITEMS.map((item) => {
+                    const IconComp = item.icon;
+                    const isActive = accountTab === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        onClick={() => setAccountTab(item.id)}
+                        className={`w-full px-5 py-3.5 flex items-center gap-3.5 text-left transition cursor-pointer ${
+                          isActive
+                            ? 'bg-slate-100/90 font-bold text-slate-900'
+                            : 'text-slate-600 hover:bg-slate-50'
+                        }`}
+                      >
+                        <IconComp className={`w-4 h-4 ${isActive ? 'text-slate-700' : 'text-slate-400'}`} />
+                        <span>{item.label}</span>
+                      </button>
+                    );
+                  })}
+
+                  {/* Log Out */}
+                  <button
+                    onClick={handleLogoutUser}
+                    className="w-full px-5 py-3.5 flex items-center gap-3.5 text-left text-slate-600 hover:bg-red-50 hover:text-red-600 transition cursor-pointer"
+                  >
+                    <LogOut className="w-4 h-4 text-slate-400" />
+                    <span>Log Out</span>
+                  </button>
+                </div>
+
+                {/* 3. Share it with your friends (X, Facebook, WhatsApp) */}
+                <div className="pt-1 px-1">
+                  <div className="text-xs text-slate-500 mb-2.5">Share it with your friends</div>
+                  <div className="flex items-center gap-2.5">
+                    <button
+                      onClick={() => triggerToast('Profile link copied for X!')}
+                      className="w-8 h-8 rounded-full bg-black text-white text-xs font-bold flex items-center justify-center cursor-pointer"
+                    >
+                      𝕏
+                    </button>
+                    <button
+                      onClick={() => triggerToast('Profile link copied for Facebook!')}
+                      className="w-8 h-8 rounded-full bg-[#1877f2] text-white text-xs font-bold flex items-center justify-center cursor-pointer"
+                    >
+                      f
+                    </button>
+                    <button
+                      onClick={() => triggerToast('Profile link copied for WhatsApp!')}
+                      className="w-8 h-8 rounded-full bg-[#25d366] text-white text-xs font-bold flex items-center justify-center cursor-pointer"
+                    >
+                      <Phone className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* RIGHT CONTENT PANEL (8 COLUMNS) */}
+              <div className="lg:col-span-8">
+                {/* SUB-TAB: MY ADS (EXACT MATCH TO IMAGE 2) */}
+                {accountTab === 'my-ads' && (
+                  <div className="bg-transparent">
+                    <h1 className="text-xl font-bold text-slate-800 mb-4">My Ads</h1>
+
+                    {/* Tabs: Active, Favorites, Commented, Liked */}
+                    <div className="flex flex-wrap gap-2 mb-4">
+                      {['Active', 'Favorites', 'Commented', 'Liked'].map((tab) => (
+                        <button
+                          key={tab}
+                          onClick={() => setMyAdsFilterTab(tab)}
+                          className={`px-5 py-2 rounded-md text-xs font-semibold transition cursor-pointer ${
+                            myAdsFilterTab === tab
+                              ? 'bg-[#8d2458] text-white shadow-xs'
+                              : 'bg-white text-slate-600 border border-slate-200/80 hover:bg-slate-50'
+                          }`}
+                        >
+                          {tab}
+                        </button>
+                      ))}
+                    </div>
+
+                    {/* Search Your Ads */}
+                    <div className="relative mb-4">
+                      <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-2.5" />
+                      <input
+                        type="text"
+                        value={myAdsSearch}
+                        onChange={(e) => setMyAdsSearch(e.target.value)}
+                        placeholder="Search your ads"
+                        className="w-full bg-white border border-slate-200/80 rounded-md pl-10 pr-4 py-2 text-xs focus:outline-none focus:border-[#8d2458]"
+                      />
+                    </div>
+
+                    {/* Repost Booster Banner with Phone Illustration (Exact Match Image 2) */}
+                    <div className="bg-gradient-to-r from-[#8d2458] via-[#a32b66] to-[#8d2458] text-white rounded-xl px-5 py-3 mb-4 flex items-center justify-between gap-4 shadow-xs">
+                      <div className="flex items-center gap-4">
+                        <div className="hidden sm:flex w-11 h-12 rounded-lg bg-white/15 border border-white/25 items-center justify-center shrink-0">
+                          <Smartphone className="w-6 h-6 text-white" />
+                        </div>
+                        <div className="text-xs sm:text-sm font-medium">
+                          Get <strong className="font-extrabold">Repost Booster</strong> from app instantly
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => setView('promote-ad')}
+                        className="bg-white hover:bg-slate-100 text-slate-800 text-xs font-semibold px-4 py-2 rounded-md shadow-xs shrink-0 cursor-pointer"
+                      >
+                        Purchase now
+                      </button>
+                    </div>
+
+                    {/* Select ads pill button */}
+                    <div className="mb-4 flex items-center justify-between">
+                      <button
+                        onClick={() => {
+                          setSelectAdsMode(!selectAdsMode);
+                          setSelectedAdIds([]);
+                        }}
+                        className={`border rounded-full px-4 py-1 text-xs transition cursor-pointer ${
+                          selectAdsMode
+                            ? 'bg-[#8d2458] text-white border-[#8d2458]'
+                            : 'bg-white border-slate-300 text-slate-600 hover:bg-slate-50'
+                        }`}
+                      >
+                        {selectAdsMode ? `Selected (${selectedAdIds.length})` : 'Select ads'}
+                      </button>
+
+                      {selectAdsMode && selectedAdIds.length > 0 && (
+                        <button
+                          onClick={() => {
+                            setAds(ads.filter((a) => !selectedAdIds.includes(a.id)));
+                            setSelectedAdIds([]);
+                            setSelectAdsMode(false);
+                            triggerToast('Selected ads deleted.');
+                          }}
+                          className="text-xs text-red-600 font-semibold hover:underline cursor-pointer"
+                        >
+                          Delete Selected
+                        </button>
+                      )}
+                    </div>
+
+                    {/* User's Ads List (Exact Layout of Image 2) */}
+                    <div className="space-y-4">
+                      {userMyAds.map((ad) => {
+                        const isExpired = ad.approvalLabel === 'Expired';
+                        return (
+                          <div
+                            key={ad.id}
+                            className="bg-white flex flex-col sm:flex-row gap-4 p-4 rounded-xl border border-slate-200/80 hover:border-slate-300 transition relative"
+                          >
+                            {selectAdsMode && (
+                              <input
+                                type="checkbox"
+                                checked={selectedAdIds.includes(ad.id)}
+                                onChange={(e) => {
+                                  if (e.target.checked) {
+                                    setSelectedAdIds([...selectedAdIds, ad.id]);
+                                  } else {
+                                    setSelectedAdIds(selectedAdIds.filter((id) => id !== ad.id));
+                                  }
+                                }}
+                                className="w-4 h-4 accent-[#8d2458] self-center shrink-0"
+                              />
+                            )}
+
+                            {/* Left Square Thumbnail */}
+                            <img
+                              src={ad.image}
+                              alt={ad.title}
+                              onClick={() => setSelectedAdDetail(ad)}
+                              className="w-full sm:w-40 h-36 rounded-lg object-cover shrink-0 border border-slate-100 cursor-pointer"
+                            />
+
+                            {/* Right Content */}
+                            <div className="flex-1 flex flex-col justify-between min-w-0">
+                              <div>
+                                <h3
+                                  onClick={() => setSelectedAdDetail(ad)}
+                                  className="font-bold text-sm text-slate-900 hover:text-[#8d2458] cursor-pointer truncate"
+                                >
+                                  {ad.title}
+                                </h3>
+                                <p className="text-[11px] text-slate-400 mt-1 line-clamp-2 leading-relaxed">
+                                  {ad.description}
+                                </p>
+                                <p className="text-[11px] text-slate-400 mt-1.5">
+                                  {isExpired ? 'Ad expired' : `Ad expires after ${ad.expiresIn}`}
+                                </p>
+                                <div className="text-sm font-extrabold text-slate-900 mt-1.5">
+                                  {ad.price} QAR
+                                </div>
+                              </div>
+
+                              {/* Stats Row (Comments, Likes, Views) */}
+                              <div className="flex items-center gap-3 text-[11px] text-slate-400 mt-2">
+                                <span>💬 0</span>
+                                <span>❤️ {ad.likes}</span>
+                                <span>👁️ {ad.views}</span>
+                              </div>
+
+                              {/* Bottom Action Bar: Promote Ad | Repost/Renew | Edit | Share | Delete ... Approved/Expired */}
+                              <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 mt-2 border-t border-slate-100">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <button
+                                    onClick={() => { setDraftAdId(ad.id); setView('promote-ad'); }}
+                                    className="bg-[#8d2458] hover:bg-[#731c47] text-white text-[11px] font-semibold px-3.5 py-1.5 rounded cursor-pointer"
+                                  >
+                                    Promote Ad
+                                  </button>
+
+                                  <button
+                                    onClick={() => {
+                                      setAds(
+                                        ads.map((item) =>
+                                          item.id === ad.id
+                                            ? { ...item, approvalLabel: 'Approved', expiresIn: '29 days' }
+                                            : item
+                                        )
+                                      );
+                                      triggerToast(isExpired ? 'Ad renewed for 30 days!' : 'Ad reposted to top!');
+                                    }}
+                                    className="border border-slate-200 text-slate-600 hover:bg-slate-50 text-[11px] px-3 py-1.5 rounded cursor-pointer"
+                                  >
+                                    {isExpired ? 'Renew' : 'Repost'}
+                                  </button>
+
+                                  <button
+                                    onClick={() => setEditingAdModal({ ...ad })}
+                                    className="border border-slate-200 text-slate-600 hover:bg-slate-50 text-[11px] px-3 py-1.5 rounded cursor-pointer"
+                                  >
+                                    Edit
+                                  </button>
+
+                                  <button
+                                    onClick={() => triggerToast('Ad link copied to clipboard!')}
+                                    className="border border-slate-200 text-slate-500 hover:bg-slate-50 p-1.5 rounded cursor-pointer"
+                                    title="Share"
+                                  >
+                                    <Share2 className="w-3.5 h-3.5" />
+                                  </button>
+
+                                  <button
+                                    onClick={() => {
+                                      setAds(ads.filter((item) => item.id !== ad.id));
+                                      triggerToast('Ad deleted.');
+                                    }}
+                                    className="border border-slate-200 text-slate-500 hover:text-red-600 p-1.5 rounded cursor-pointer"
+                                    title="Delete"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
+
+                                {/* Status Label on Right (Approved / Expired) */}
+                                <span
+                                  className={`text-[11px] font-medium ${
+                                    isExpired ? 'text-slate-400' : 'text-slate-500'
+                                  }`}
+                                >
+                                  {ad.approvalLabel || 'Approved'}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* SUB-TAB: EDIT PROFILE */}
+                {accountTab === 'edit-profile' && (
+                  <div className="bg-white rounded-xl border border-slate-200/80 p-6 sm:p-8 min-h-[600px]">
+                    <h1 className="text-xl font-bold text-slate-800 mb-6">Edit profile</h1>
+
+                    <div className="flex flex-col-reverse md:flex-row gap-8 justify-between">
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          triggerToast('Profile changes saved successfully!');
+                        }}
+                        className="flex-1 space-y-5 max-w-lg"
+                      >
+                        <div className="grid grid-cols-1 sm:grid-cols-12 items-center gap-2">
+                          <label className="sm:col-span-4 text-xs text-slate-600">Name</label>
+                          <div className="sm:col-span-8">
+                            <input
+                              type="text"
+                              value={userProfile.name}
+                              onChange={(e) => setUserProfile({ ...userProfile, name: e.target.value })}
+                              className="w-full border border-slate-200 rounded-md px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:border-[#8d2458]"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-12 items-center gap-2">
+                          <label className="sm:col-span-4 text-xs text-slate-600">Mobile</label>
+                          <div className="sm:col-span-8">
+                            <input
+                              type="text"
+                              value={userProfile.phone}
+                              onChange={(e) => setUserProfile({ ...userProfile, phone: e.target.value })}
+                              className="w-full border border-slate-200 rounded-md px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:border-[#8d2458]"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-12 items-center gap-2">
+                          <div className="sm:col-span-4">
+                            <div className="text-xs text-slate-600">Email *</div>
+                            <div className="text-[10px] text-slate-400">optional</div>
+                          </div>
+                          <div className="sm:col-span-8">
+                            <input
+                              type="email"
+                              value={userProfile.email}
+                              onChange={(e) => setUserProfile({ ...userProfile, email: e.target.value })}
+                              className="w-full border border-slate-200 rounded-md px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:border-[#8d2458]"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-12 items-center gap-2">
+                          <div className="sm:col-span-4">
+                            <div className="text-xs text-slate-600">Address</div>
+                            <div className="text-[10px] text-slate-400">optional</div>
+                          </div>
+                          <div className="sm:col-span-8">
+                            <input
+                              type="text"
+                              value={userProfile.address}
+                              onChange={(e) => setUserProfile({ ...userProfile, address: e.target.value })}
+                              className="w-full border border-slate-200 rounded-md px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:border-[#8d2458]"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-12 items-start gap-2">
+                          <div className="sm:col-span-4 pt-1">
+                            <div className="text-xs text-slate-600 leading-snug">
+                              Short description about you
+                            </div>
+                            <div className="text-[10px] text-slate-400">optional</div>
+                          </div>
+                          <div className="sm:col-span-8">
+                            <textarea
+                              rows={4}
+                              value={userProfile.bio}
+                              onChange={(e) => setUserProfile({ ...userProfile, bio: e.target.value })}
+                              className="w-full border border-slate-200 rounded-md px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:border-[#8d2458]"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-12 pt-2">
+                          <div className="sm:col-span-4" />
+                          <div className="sm:col-span-8">
+                            <button
+                              type="submit"
+                              className="w-48 bg-[#8d2458] hover:bg-[#731c47] text-white text-xs font-semibold py-2.5 rounded-md shadow-xs transition cursor-pointer"
+                            >
+                              Save
+                            </button>
+                          </div>
+                        </div>
+                      </form>
+
+                      <div className="flex flex-col items-center space-y-3 shrink-0">
+                        <img
+                          src={userProfile.avatar}
+                          alt={userProfile.name}
+                          className="w-20 h-20 rounded-full object-cover border border-slate-200"
+                        />
+                        <label className="text-xs font-medium text-slate-600 hover:text-[#8d2458] cursor-pointer">
+                          Change picture
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (file) {
+                                const reader = new FileReader();
+                                reader.onloadend = () =>
+                                  setUserProfile({ ...userProfile, avatar: reader.result });
+                                reader.readAsDataURL(file);
+                              }
+                            }}
+                          />
+                        </label>
+                        <button
+                          type="button"
+                          onClick={handleLogoutUser}
+                          className="flex items-center gap-1.5 border border-slate-200 rounded-md px-3.5 py-2 text-xs text-slate-600 hover:bg-red-50 hover:text-red-600 hover:border-red-200 cursor-pointer"
+                        >
+                          <User className="w-3.5 h-3.5" />
+                          <span>Delete Account</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* OTHER ACCOUNT SIDEBAR TABS */}
+                {accountTab !== 'edit-profile' && accountTab !== 'my-ads' && (
+                  <div className="bg-white rounded-xl border border-slate-200/80 p-8 min-h-[600px] flex flex-col items-center justify-center text-center">
+                    <div className="w-14 h-14 rounded-full bg-[#8d2458]/10 text-[#8d2458] flex items-center justify-center mb-3">
+                      <Gem className="w-7 h-7" />
+                    </div>
+                    <h2 className="text-lg font-bold text-slate-800 capitalize">
+                      {accountTab.replace('-', ' ')}
+                    </h2>
+                    <p className="text-xs text-slate-500 max-w-sm mt-1 mb-5">
+                      {accountTab === 'wallet'
+                        ? 'Your current Mzad Wallet balance is 0.00 QAR.'
+                        : accountTab === 'notifications'
+                        ? 'You have 2 system notifications: Welcome to MZAD Qatar & Your ad is active.'
+                        : 'Manage your packages, promotions, and account settings here.'}
+                    </p>
+                    <button
+                      onClick={() => setView('promote-ad')}
+                      className="bg-[#8d2458] text-white text-xs font-semibold px-5 py-2.5 rounded-lg cursor-pointer"
+                    >
+                      Explore Paid Packages &amp; Promotions
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* BOTTOM MOBILE APP DOWNLOAD STRIP */}
+          <div className="bg-white border-t border-slate-200 mt-10 py-8">
+            <div className="max-w-5xl mx-auto px-4 flex flex-col md:flex-row items-center justify-center gap-8">
+              <div className="flex items-end gap-3">
+                <div className="w-28 h-44 rounded-t-2xl border-4 border-slate-800 bg-slate-50 p-2 shadow-md">
+                  <div className="w-full h-12 bg-[#8d2458] rounded-md mb-2" />
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <div className="h-10 bg-slate-200 rounded" />
+                    <div className="h-10 bg-slate-200 rounded" />
+                    <div className="h-10 bg-slate-200 rounded" />
+                    <div className="h-10 bg-slate-200 rounded" />
+                  </div>
+                </div>
+                <div className="w-24 h-36 rounded-t-2xl border-4 border-slate-700 bg-slate-50 p-2 shadow-md hidden sm:block">
+                  <div className="w-full h-8 bg-[#8d2458]/80 rounded mb-2" />
+                  <div className="space-y-1.5">
+                    <div className="h-6 bg-slate-200 rounded" />
+                    <div className="h-6 bg-slate-200 rounded" />
+                  </div>
+                </div>
+              </div>
+
+              <div className="text-center md:text-left space-y-3">
+                <div className="text-sm font-bold text-slate-800">Download Mzad Qatar App Now</div>
+                <div className="flex flex-wrap justify-center md:justify-start gap-2.5">
+                  <span className="bg-black text-white text-[11px] font-semibold px-3.5 py-2 rounded-lg">
+                    App Store
+                  </span>
+                  <span className="bg-black text-white text-[11px] font-semibold px-3.5 py-2 rounded-lg">
+                    Google Play
+                  </span>
+                  <span className="bg-black text-white text-[11px] font-semibold px-3.5 py-2 rounded-lg">
+                    AppGallery
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ===================================================================== */}
+      {/* EDIT AD MODAL (WHEN CLICKING "Edit" ON ANY AD IN MY ADS)              */}
+      {/* ===================================================================== */}
+      {editingAdModal && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b pb-3">
+              <h3 className="font-bold text-base text-slate-900">Edit Ad</h3>
+              <button onClick={() => setEditingAdModal(null)} className="text-slate-400 hover:text-slate-700">✕</button>
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-600 mb-1">Ad Title</label>
+              <input
+                type="text"
+                value={editingAdModal.title}
+                onChange={(e) => setEditingAdModal({ ...editingAdModal, title: e.target.value })}
+                className="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-600 mb-1">Price (QAR)</label>
+              <input
+                type="number"
+                value={editingAdModal.price}
+                onChange={(e) => setEditingAdModal({ ...editingAdModal, price: Number(e.target.value) })}
+                className="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-600 mb-1">Description</label>
+              <textarea
+                rows={3}
+                value={editingAdModal.description}
+                onChange={(e) => setEditingAdModal({ ...editingAdModal, description: e.target.value })}
+                className="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs"
+              />
+            </div>
+            <div className="flex gap-3 pt-2">
+              <button
+                onClick={() => setEditingAdModal(null)}
+                className="w-1/2 border border-slate-300 py-2 rounded-lg text-xs font-semibold cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => {
+                  setAds(ads.map((a) => (a.id === editingAdModal.id ? editingAdModal : a)));
+                  setEditingAdModal(null);
+                  triggerToast('Ad updated successfully!');
+                }}
+                className="w-1/2 bg-[#8d2458] text-white py-2 rounded-lg text-xs font-semibold cursor-pointer"
+              >
+                Save Changes
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ===================================================================== */}
+      {/* VIEW: CATEGORY BROWSE PAGE                                            */}
       {/* ===================================================================== */}
       {view === 'category-browse' && (
         <div className="max-w-7xl mx-auto px-4 py-6">
-          {/* Breadcrumb */}
           <div className="flex items-center gap-2 text-xs text-slate-500 mb-5">
             <button onClick={() => setView('home')} className="hover:text-[#8d2458] font-semibold cursor-pointer">
               Home
@@ -793,7 +1432,6 @@ export default function App() {
             )}
           </div>
 
-          {/* Subcategory Horizontal Pills */}
           <div className="bg-white p-4 rounded-xl border border-slate-200 mb-6">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
               <h1 className="text-xl font-extrabold text-slate-900">
@@ -813,7 +1451,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* Category Switcher Tabs */}
             <div className="flex gap-2 overflow-x-auto pb-2">
               <button
                 onClick={() => { setActiveBrowseCategory('ALL'); setActiveBrowseSubcategory('ALL'); }}
@@ -836,7 +1473,6 @@ export default function App() {
               ))}
             </div>
 
-            {/* Subcategories for Active Category */}
             {activeBrowseCategory !== 'ALL' && (
               <div className="flex flex-wrap gap-2 mt-3 pt-3 border-t border-slate-100">
                 <button
@@ -866,7 +1502,6 @@ export default function App() {
             )}
           </div>
 
-          {/* People's Posts Grid */}
           {(() => {
             const posts = getFilteredAds(activeBrowseCategory, activeBrowseSubcategory);
             return posts.length === 0 ? (
@@ -922,7 +1557,7 @@ export default function App() {
       )}
 
       {/* ===================================================================== */}
-      {/* AD DETAIL POPUP MODAL (WHEN CLICKING ANY USER POST)                   */}
+      {/* AD DETAIL POPUP MODAL                                                 */}
       {/* ===================================================================== */}
       {selectedAdDetail && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
@@ -961,326 +1596,6 @@ export default function App() {
                   <span>Call {selectedAdDetail.ownerPhone}</span>
                 </a>
               </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ===================================================================== */}
-      {/* VIEW: MY ADS DASHBOARD (MATCHING MZAD QATAR SCREENSHOT)               */}
-      {/* ===================================================================== */}
-      {view === 'my-ads' && (
-        <div className="max-w-7xl mx-auto px-4 py-8">
-          <div className="text-xs text-slate-500 mb-5 flex items-center gap-2">
-            <button onClick={() => setView('home')} className="hover:underline cursor-pointer">Home</button>
-            <span>&gt;</span>
-            <span className="text-slate-800 font-semibold">My account</span>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-            {/* Left Profile Sidebar */}
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-5 h-fit">
-              <div className="flex flex-col items-center text-center">
-                <img
-                  src={userProfile.avatar}
-                  alt={userProfile.name}
-                  className="w-24 h-24 rounded-full object-cover border-4 border-slate-100 shadow-xs mb-3"
-                />
-                <h2 className="text-lg font-bold text-slate-900">{userProfile.name}</h2>
-                <p className="text-xs text-slate-400 mt-0.5">{userProfile.bio}</p>
-                <p className="text-xs font-semibold text-slate-600 mt-1">{userProfile.phone}</p>
-                <p className="text-[11px] text-slate-400 mt-0.5">Member since: {userProfile.memberSince}</p>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3 pt-3 border-t border-slate-100 text-center text-xs">
-                <div>
-                  <div className="text-slate-400">Followers</div>
-                  <div className="font-bold text-slate-800 mt-0.5">0</div>
-                </div>
-                <div>
-                  <div className="text-slate-400">Following</div>
-                  <div className="font-bold text-slate-800 mt-0.5">0</div>
-                </div>
-                <div>
-                  <div className="text-slate-400">Published ads</div>
-                  <div className="font-bold text-slate-800 mt-0.5">{userMyAds.length} / 456</div>
-                </div>
-                <div>
-                  <div className="text-slate-400">Repost interval</div>
-                  <div className="font-bold text-slate-800 mt-0.5">7 days</div>
-                </div>
-              </div>
-
-              <div className="space-y-1.5 pt-3 border-t border-slate-100 text-xs font-medium text-slate-600">
-                <button
-                  onClick={() => setView('my-ads')}
-                  className="w-full flex items-center justify-between p-2.5 rounded-lg bg-slate-100 text-slate-900 font-bold cursor-pointer"
-                >
-                  <span>My ads ({userMyAds.length})</span>
-                  <Megaphone className="w-4 h-4 text-[#8d2458]" />
-                </button>
-                <button
-                  onClick={() => setView('edit-profile')}
-                  className="w-full flex items-center justify-between p-2.5 rounded-lg hover:bg-slate-50 cursor-pointer"
-                >
-                  <span>Edit profile</span>
-                  <User className="w-4 h-4 text-slate-400" />
-                </button>
-                <button
-                  onClick={() => setView('promote-ad')}
-                  className="w-full flex items-center justify-between p-2.5 rounded-lg hover:bg-slate-50 cursor-pointer"
-                >
-                  <span>Promoted Ads</span>
-                  <TrendingUp className="w-4 h-4 text-slate-400" />
-                </button>
-                <button
-                  onClick={handleLogoutUser}
-                  className="w-full flex items-center justify-between p-2.5 rounded-lg hover:bg-red-50 text-red-600 cursor-pointer"
-                >
-                  <span>Log Out</span>
-                  <LogOut className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-
-            {/* Right Main My Ads Content */}
-            <div className="lg:col-span-3 space-y-5">
-              <div className="bg-white rounded-2xl border border-slate-200 p-6">
-                <h1 className="text-2xl font-bold text-slate-900 mb-4">My Ads</h1>
-
-                {/* Tabs: Active, Favorites, Commented, Liked */}
-                <div className="flex flex-wrap gap-2 mb-4">
-                  {['Active', 'Favorites', 'Commented', 'Liked'].map((tab) => (
-                    <button
-                      key={tab}
-                      onClick={() => setMyAdsTab(tab)}
-                      className={`px-5 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
-                        myAdsTab === tab
-                          ? 'bg-[#8d2458] text-white'
-                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                      }`}
-                    >
-                      {tab}
-                    </button>
-                  ))}
-                </div>
-
-                {/* Search Your Ads */}
-                <div className="relative mb-5">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
-                  <input
-                    type="text"
-                    value={myAdsSearch}
-                    onChange={(e) => setMyAdsSearch(e.target.value)}
-                    placeholder="Search your ads"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg pl-10 pr-4 py-2 text-sm focus:outline-none focus:border-[#8d2458]"
-                  />
-                </div>
-
-                {/* Repost Booster Banner */}
-                <div className="bg-gradient-to-r from-[#8d2458] to-[#b83274] text-white rounded-xl p-4 mb-6 flex items-center justify-between">
-                  <div className="text-sm font-bold">
-                    Get <span className="underline">Repost Booster</span> to push your ads to the top instantly
-                  </div>
-                  <button
-                    onClick={() => setView('promote-ad')}
-                    className="bg-white text-[#8d2458] text-xs font-extrabold px-3.5 py-1.5 rounded-lg cursor-pointer"
-                  >
-                    Boost Now
-                  </button>
-                </div>
-
-                {/* User's Ads List */}
-                <div className="space-y-4">
-                  {userMyAds.map((ad) => (
-                    <div
-                      key={ad.id}
-                      className="flex flex-col sm:flex-row gap-4 p-4 rounded-xl border border-slate-200 hover:border-slate-300 transition"
-                    >
-                      <img
-                        src={ad.image}
-                        alt={ad.title}
-                        className="w-full sm:w-36 h-32 rounded-lg object-cover shrink-0 border"
-                      />
-                      <div className="flex-1 flex flex-col justify-between">
-                        <div>
-                          <div className="flex items-start justify-between gap-2">
-                            <h3 className="font-bold text-base text-slate-900">{ad.title}</h3>
-                            <span className="text-[11px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded">
-                              {ad.promotion}
-                            </span>
-                          </div>
-                          <p className="text-xs text-slate-500 mt-1">{ad.description}</p>
-                          <p className="text-[11px] text-slate-400 mt-1">
-                            Ad expires after {ad.expiresIn} • {ad.city}
-                          </p>
-                          <div className="text-base font-extrabold text-slate-900 mt-1">{ad.price} QAR</div>
-                        </div>
-
-                        <div className="flex flex-wrap items-center justify-between gap-2 pt-3 mt-2 border-t border-slate-100">
-                          <div className="flex items-center gap-3 text-xs text-slate-400">
-                            <span>💬 0</span>
-                            <span>❤️ {ad.likes}</span>
-                            <span>👁️ {ad.views}</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <button
-                              onClick={() => { setDraftAdId(ad.id); setView('promote-ad'); }}
-                              className="bg-[#8d2458] hover:bg-[#731c47] text-white text-xs font-bold px-3.5 py-1.5 rounded-lg cursor-pointer"
-                            >
-                              Promote Ad
-                            </button>
-                            <button
-                              onClick={() => triggerToast('Ad reposted to top of listings!')}
-                              className="border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer"
-                            >
-                              Repost
-                            </button>
-                            <button
-                              onClick={() => {
-                                setAds(ads.filter((item) => item.id !== ad.id));
-                                triggerToast('Ad deleted.');
-                              }}
-                              className="border border-red-200 text-red-600 hover:bg-red-50 p-1.5 rounded-lg cursor-pointer"
-                              title="Delete Ad"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ===================================================================== */}
-      {/* VIEW: EDIT PROFILE (MATCHING MZAD QATAR SCREENSHOT)                   */}
-      {/* ===================================================================== */}
-      {view === 'edit-profile' && (
-        <div className="max-w-6xl mx-auto px-4 py-8">
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-            {/* Left Sidebar */}
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 h-fit text-center">
-              <img
-                src={userProfile.avatar}
-                alt={userProfile.name}
-                className="w-24 h-24 rounded-full object-cover mx-auto border-4 border-slate-100"
-              />
-              <div>
-                <h3 className="font-bold text-slate-900">{userProfile.name}</h3>
-                <p className="text-xs text-slate-400">{userProfile.bio}</p>
-                <p className="text-xs text-slate-600 font-semibold mt-1">{userProfile.phone}</p>
-              </div>
-              <button
-                onClick={() => setView('my-ads')}
-                className="w-full py-2 text-xs font-bold text-[#8d2458] border border-[#8d2458] rounded-lg hover:bg-[#8d2458]/5 cursor-pointer"
-              >
-                &larr; Back to My ads ({userMyAds.length})
-              </button>
-            </div>
-
-            {/* Right Edit Profile Form */}
-            <div className="lg:col-span-3 bg-white rounded-2xl border border-slate-200 p-6 sm:p-8">
-              <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-slate-100">
-                <h2 className="text-xl font-bold text-slate-900">Edit profile</h2>
-                <div className="flex items-center gap-3">
-                  <img
-                    src={userProfile.avatar}
-                    alt=""
-                    className="w-12 h-12 rounded-full object-cover border"
-                  />
-                  <label className="text-xs font-bold text-[#8d2458] hover:underline cursor-pointer">
-                    Change picture
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (file) {
-                          const reader = new FileReader();
-                          reader.onloadend = () =>
-                            setUserProfile({ ...userProfile, avatar: reader.result });
-                          reader.readAsDataURL(file);
-                        }
-                      }}
-                    />
-                  </label>
-                </div>
-              </div>
-
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  triggerToast('Profile updated successfully!');
-                  setView('my-ads');
-                }}
-                className="space-y-5 mt-6 max-w-xl"
-              >
-                <div>
-                  <label className="block text-xs font-bold text-slate-600 mb-1">Name</label>
-                  <input
-                    type="text"
-                    value={userProfile.name}
-                    onChange={(e) => setUserProfile({ ...userProfile, name: e.target.value })}
-                    className="w-full border border-slate-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-[#8d2458]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-600 mb-1">Mobile</label>
-                  <input
-                    type="text"
-                    value={userProfile.phone}
-                    onChange={(e) => setUserProfile({ ...userProfile, phone: e.target.value })}
-                    className="w-full border border-slate-300 rounded-lg px-4 py-2.5 text-sm bg-slate-50"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-600 mb-1">Email (optional)</label>
-                  <input
-                    type="email"
-                    value={userProfile.email}
-                    onChange={(e) => setUserProfile({ ...userProfile, email: e.target.value })}
-                    className="w-full border border-slate-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-[#8d2458]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-600 mb-1">Address (optional)</label>
-                  <input
-                    type="text"
-                    value={userProfile.address}
-                    onChange={(e) => setUserProfile({ ...userProfile, address: e.target.value })}
-                    className="w-full border border-slate-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-[#8d2458]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-600 mb-1">
-                    Short description about you (optional)
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={userProfile.bio}
-                    onChange={(e) => setUserProfile({ ...userProfile, bio: e.target.value })}
-                    className="w-full border border-slate-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-[#8d2458]"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  className="bg-[#8d2458] hover:bg-[#731c47] text-white font-bold px-12 py-3 rounded-lg shadow transition cursor-pointer"
-                >
-                  Save
-                </button>
-              </form>
             </div>
           </div>
         </div>
@@ -1736,14 +2051,14 @@ export default function App() {
         <div className="max-w-3xl mx-auto px-4 py-8">
           <div className="flex items-center justify-between mb-4">
             <button
-              onClick={() => setView('home')}
+              onClick={() => setView('account')}
               className="flex items-center gap-1.5 text-lg font-bold text-slate-800 cursor-pointer"
             >
               <ArrowLeft className="w-5 h-5" />
               <span>Promote your ads</span>
             </button>
             <button
-              onClick={() => { triggerToast('Ad published as Normal listing!'); setView('home'); }}
+              onClick={() => { triggerToast('Ad published as Normal listing!'); setView('account'); }}
               className="text-xs font-semibold text-slate-500 underline cursor-pointer"
             >
               Skip promotion
@@ -1793,7 +2108,7 @@ export default function App() {
             </div>
 
             <div className="grid grid-cols-2 gap-4">
-              <button onClick={() => setView('home')} className="py-3 rounded-lg border font-semibold cursor-pointer">
+              <button onClick={() => setView('account')} className="py-3 rounded-lg border font-semibold cursor-pointer">
                 Go back
               </button>
               <button
@@ -1831,7 +2146,7 @@ export default function App() {
       )}
 
       {/* ===================================================================== */}
-      {/* VIEW: MAIN HOMEPAGE (EXACT MZAD QATAR CATEGORY CARDS WITH IMAGES)     */}
+      {/* VIEW: MAIN HOMEPAGE                                                   */}
       {/* ===================================================================== */}
       {view === 'home' && (
         <main className="max-w-7xl mx-auto px-4 py-6 space-y-10">
@@ -1917,11 +2232,10 @@ export default function App() {
             </div>
           </section>
 
-          {/* MZAD QATAR CATEGORY GRID CARDS (WITH REAL PHOTOS ON RIGHT SIDE OF EACH CARD) */}
+          {/* MZAD QATAR CATEGORY GRID CARDS WITH PHOTOS */}
           <section className="grid grid-cols-1 lg:grid-cols-2 gap-x-8 gap-y-10">
             {CATEGORIES.map((cat) => (
               <div key={cat.id} className="space-y-3">
-                {/* Category Header */}
                 <div className="flex items-center justify-between">
                   <button
                     onClick={() => openCategoryPage(cat.name, 'ALL')}
@@ -1932,7 +2246,6 @@ export default function App() {
                   <span className="text-xs text-slate-400 font-medium">{cat.count}</span>
                 </div>
 
-                {/* Subcategory Cards with Title on Left & Product Photo on Right */}
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   {cat.subcategories.map((sub) => (
                     <div
@@ -1960,7 +2273,7 @@ export default function App() {
             ))}
           </section>
 
-          {/* LATEST & PROMOTED POSTS BY PEOPLE */}
+          {/* FEATURED & LATEST ADS */}
           <section className="pt-4">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-xl font-extrabold text-slate-900">Featured &amp; Latest Ads ({cityFilter})</h2>
@@ -2012,7 +2325,7 @@ export default function App() {
       )}
 
       {/* --- FOOTER --- */}
-      <footer className="bg-[#333333] text-slate-300 mt-16 py-10">
+      <footer className="bg-[#333333] text-slate-300 py-10">
         <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
           <div>Copyright 2010–2026 MzadQatar. All rights reserved.</div>
           <div className="flex gap-4">
