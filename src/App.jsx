@@ -263,10 +263,8 @@ export default function App() {
   }
 
   function getCleanDescription(descText) {
-    if (!descText) return '';
-    return descText.replace(/
-?\[PROMO:[^\]]+\]/g, '').trim();
-  }
+  if (!descText) return '';
+  return descText.replace(/\s*\[PROMO:[^\]]+\]/g, '').trim();
 
   async function handlePostSubmit(e) {
     e.preventDefault();
