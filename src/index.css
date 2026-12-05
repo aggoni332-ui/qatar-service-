@@ -1,1 +1,16 @@
-@import "tailwindcss";
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  
+  <!-- Google Search SEO Title & Description -->
+  <title>Qatar Service | Buy, Sell & Find Services Across All Qatar</title>
+  <meta name="description" content="Qatar Service (خدمات قطر) - The largest marketplace in Qatar to buy, sell, and find construction, maintenance, real estate, vehicles, and local services in Doha, Lusail, and Al Rayyan." />
+  <meta name="keywords" content="Qatar service, services in Qatar, Doha services, Qatar marketplace, buy and sell Qatar, construction Qatar, maintenance Doha, خدمات قطر" />
+  <meta name="robots" content="index, follow" />
+
+  <!-- Social Media & Link Preview (Open Graph) -->
+  <meta property="og:title" content="Qatar Service - All Qatar Marketplace" />
+  <meta property="og:description" content="Buy, sell & find verified services across Doha and all Qatar." />
+  <meta property="og:url" content="https://qatar-service-hjjdunzws-aggoni332-ui.vercel.app" />
+  <meta property="og:type" content="website" />
+</head>
