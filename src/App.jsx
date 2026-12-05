@@ -262,12 +262,10 @@ export default function App() {
     return parsePromoFromDescription(ad.description);
   }
 
-  function getCleanDescription(descText) {
-    if (!descText) return '';
-    return descText.replace(/
-?\[PROMO:[^\]]+\]/g, '').trim();
-  }
-
+ function getCleanDescription(descText) {
+   if (!descText) return '';
+  return descText.replace(/\s*\[PROMO:[^\]]+\]/g, '').trim();
+}
   async function handlePostSubmit(e) {
     e.preventDefault();
     setSubmitting(true);
