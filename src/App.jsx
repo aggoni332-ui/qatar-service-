@@ -525,7 +525,7 @@ export default function App() {
 
   const handleAdminLoginSubmit = (e) => {
     e.preventDefault();
-    if (adminUser === 'ABDUL GONI' && adminPass === 'AGgoni332') {
+    if (adminUser === 'admin' && adminPass === 'admin123') {
       setIsAdminLoggedIn(true);
       setAdminError('');
       setView('admin-dashboard');
@@ -1781,6 +1781,7 @@ export default function App() {
               <thead className="bg-slate-100 text-slate-600 text-xs uppercase border-b">
                 <tr>
                   <th className="py-3 px-4">Ad</th>
+                  <th className="py-3 px-4">Registered By</th>
                   <th className="py-3 px-4">Category</th>
                   <th className="py-3 px-4">Price</th>
                   <th className="py-3 px-4">Promotion</th>
@@ -1791,6 +1792,10 @@ export default function App() {
                 {ads.map((ad) => (
                   <tr key={ad.id}>
                     <td className="py-3 px-4 font-bold">{ad.title}</td>
+                    <td className="py-3 px-4 text-xs">
+                      <div className="font-bold text-slate-800">{ad.ownerName || 'Unknown User'}</div>
+                      <div className="text-slate-500">{ad.ownerPhone || ''}</div>
+                    </td>
                     <td className="py-3 px-4 text-xs">{ad.category} &bull; {ad.subcategory}</td>
                     <td className="py-3 px-4 font-bold text-[#8d2458]">{ad.price} QAR</td>
                     <td className="py-3 px-4">
