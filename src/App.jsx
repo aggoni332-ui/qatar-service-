@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Search, User, Plus, Shield, CheckCircle, 
   ChevronDown, ChevronRight, Clock, Award, 
@@ -7,6 +7,17 @@ import {
   TrendingUp, Users, Ban, Package, Repeat, BarChart2, Gem,
   Share2, Smartphone
 } from 'lucide-react';
+
+// --- LOCALSTORAGE KEYS ---
+const USERS_STORAGE_KEY = 'qs_registered_users_v1';
+const SESSION_PHONE_KEY = 'qs_active_phone_v1';
+const ADS_STORAGE_KEY = 'qs_ads_v1';
+
+const normalizePhone = (raw) => {
+  const digits = String(raw || '').replace(/[^0-9]/g, '');
+  if (!digits) return '';
+  return digits.startsWith('974') ? `+${digits}` : `+974${digits}`;
+};
 
 // --- CATEGORIES WITH REAL THUMBNAIL IMAGES ---
 const CATEGORIES = [
@@ -317,9 +328,31 @@ export default function App() {
   const [activeBrowseSubcategory, setActiveBrowseSubcategory] = useState('ALL');
   const [showMegaMenu, setShowMegaMenu] = useState(false);
 
+  // Registered Users (Persisted in localStorage)
+  const [registeredUsers, setRegisteredUsers] = useState(() => {
+    try {
+      const saved = localStorage.getItem(USERS_STORAGE_KEY);
+      if (saved) return JSON.parse(saved);
+    } catch {
+      // ignore storage read error
+    }
+    return {
+      '+97451858791': {
+        name: 'gias uddin',
+        phone: '+97451858791',
+        email: '',
+        address: 'Doha, Qatar',
+        bio: 'No description',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80',
+        memberSince: 'Dec 2026'
+      }
+    };
+  });
+
   // User Auth & Profile State
   const [isUserLoggedIn, setIsUserLoggedIn] = useState(false);
   const [showUserDropdown, setShowUserDropdown] = useState(false);
+  const [isReturningUser, setIsReturningUser] = useState(false);
   const [userProfile, setUserProfile] = useState({
     name: '',
     phone: '',
@@ -346,8 +379,16 @@ export default function App() {
   const [showSmsPopup, setShowSmsPopup] = useState(false);
   const [otpError, setOtpError] = useState('');
 
-  // Ads & Auctions State
-  const [ads, setAds] = useState(INITIAL_ADS);
+  // Ads & Auctions State (Persisted in localStorage)
+  const [ads, setAds] = useState(() => {
+    try {
+      const saved = localStorage.getItem(ADS_STORAGE_KEY);
+      if (saved) return JSON.parse(saved);
+    } catch {
+      // ignore storage read error
+    }
+    return INITIAL_ADS;
+  });
   const [auctions, setAuctions] = useState(INITIAL_AUCTIONS);
   const [selectedAdDetail, setSelectedAdDetail] = useState(null);
   const [editingAdModal, setEditingAdModal] = useState(null);
@@ -380,10 +421,47 @@ export default function App() {
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
 
+  // Restore active session on mount
+  useEffect(() => {
+    try {
+      const savedPhone = localStorage.getItem(SESSION_PHONE_KEY);
+      if (savedPhone && registeredUsers[savedPhone]) {
+        setUserProfile(registeredUsers[savedPhone]);
+        setIsUserLoggedIn(true);
+      }
+    } catch {
+      // ignore storage errors
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Persist registered users
+  useEffect(() => {
+    try {
+      localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(registeredUsers));
+    } catch {
+      // ignore storage errors
+    }
+  }, [registeredUsers]);
+
+  // Persist ads
+  useEffect(() => {
+    try {
+      localStorage.setItem(ADS_STORAGE_KEY, JSON.stringify(ads));
+    } catch {
+      // ignore storage errors
+    }
+  }, [ads]);
+
   const triggerToast = (msg) => {
     setToastMsg(msg);
     setTimeout(() => setToastMsg(''), 5000);
   };
+
+  // Detect if entered phone number is already registered
+  const matchedRegisteredUser = phoneInput.replace(/[^0-9]/g, '').length >= 7
+    ? registeredUsers[normalizePhone(phoneInput)]
+    : null;
 
   // --- OTP GENERATION & VERIFICATION ---
   const sendOtpCode = () => {
@@ -397,7 +475,26 @@ export default function App() {
 
   const handleSendOtpSubmit = (e) => {
     e.preventDefault();
-    if (phoneInput.trim().length < 7) return;
+    const cleanDigits = phoneInput.replace(/[^0-9]/g, '');
+    if (cleanDigits.length < 7) {
+      setOtpError('Please enter a valid mobile number.');
+      return;
+    }
+
+    const formattedPhone = normalizePhone(cleanDigits);
+    const existingUser = registeredUsers[formattedPhone];
+
+    if (existingUser) {
+      setIsReturningUser(true);
+      setNameInput(existingUser.name || '');
+    } else {
+      setIsReturningUser(false);
+      if (!nameInput.trim()) {
+        setOtpError('Please enter your full name to register this new number.');
+        return;
+      }
+    }
+
     sendOtpCode();
   };
 
@@ -415,34 +512,89 @@ export default function App() {
   const handleVerifyOtp = (e) => {
     e.preventDefault();
     const entered = otpDigits.join('');
-    if (entered === generatedOtp || entered === '123456') {
-      const formattedPhone = `+974${phoneInput}`;
-      const finalName = nameInput.trim() || `User ${phoneInput.slice(-4)}`;
-      setUserProfile((prev) => ({
-        ...prev,
-        name: finalName,
-        phone: formattedPhone,
-        email: '',
-        address: ''
-      }));
-      setIsUserLoggedIn(true);
-      setShowSmsPopup(false);
-      setOtpError('');
-      triggerToast(`Welcome ${finalName}! Logged in as ${formattedPhone}`);
-      setView('home');
-    } else {
+    if (entered !== generatedOtp && entered !== '123456') {
       setOtpError('Incorrect OTP code. Check the SMS popup at the top right.');
+      return;
     }
+
+    const formattedPhone = normalizePhone(phoneInput);
+    const existingUser = registeredUsers[formattedPhone];
+
+    const finalProfile = existingUser
+      ? { ...existingUser, phone: formattedPhone }
+      : {
+          name: nameInput.trim() || `User ${formattedPhone.slice(-4)}`,
+          phone: formattedPhone,
+          email: '',
+          address: '',
+          bio: 'No description',
+          avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80',
+          memberSince: new Date().toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })
+        };
+
+    setRegisteredUsers((prev) => ({
+      ...prev,
+      [formattedPhone]: finalProfile
+    }));
+    setUserProfile(finalProfile);
+    setIsUserLoggedIn(true);
+    try {
+      localStorage.setItem(SESSION_PHONE_KEY, formattedPhone);
+    } catch {
+      // ignore storage errors
+    }
+
+    setShowSmsPopup(false);
+    setOtpError('');
+    triggerToast(
+      existingUser
+        ? `Welcome back ${finalProfile.name}! Logged in with ${formattedPhone}`
+        : `Registration complete! Welcome ${finalProfile.name}`
+    );
+    setView('home');
   };
 
   const handleLogoutUser = () => {
     setIsUserLoggedIn(false);
     setShowUserDropdown(false);
+    setIsReturningUser(false);
     setNameInput('');
     setPhoneInput('');
-    setUserProfile((prev) => ({ ...prev, name: '', phone: '', email: '', address: '' }));
+    setUserProfile({
+      name: '',
+      phone: '',
+      email: '',
+      address: '',
+      bio: 'No description',
+      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80',
+      memberSince: 'Just now'
+    });
+    try {
+      localStorage.removeItem(SESSION_PHONE_KEY);
+    } catch {
+      // ignore storage errors
+    }
     setView('home');
     triggerToast('Logged out successfully.');
+  };
+
+  const handleSaveProfile = (e) => {
+    e.preventDefault();
+    const updatedPhone = normalizePhone(userProfile.phone) || userProfile.phone;
+    const updatedProfile = { ...userProfile, phone: updatedPhone };
+    setUserProfile(updatedProfile);
+    if (updatedPhone) {
+      setRegisteredUsers((prev) => ({
+        ...prev,
+        [updatedPhone]: updatedProfile
+      }));
+      try {
+        localStorage.setItem(SESSION_PHONE_KEY, updatedPhone);
+      } catch {
+        // ignore storage errors
+      }
+    }
+    triggerToast('Profile changes saved successfully!');
   };
 
   // --- NAVIGATION HELPERS ---
@@ -465,6 +617,7 @@ export default function App() {
   const handleStartAddAdvertise = () => {
     if (!isUserLoggedIn) {
       setLoginStep(1);
+      setOtpError('');
       setView('login');
     } else {
       setPostStep(1);
@@ -570,7 +723,7 @@ export default function App() {
       ad.title.toLowerCase().includes(myAdsSearch.toLowerCase())
   );
 
-  // Exact Sidebar Menu Items from Image 2
+  // Exact Sidebar Menu Items
   const ACCOUNT_MENU_ITEMS = [
     { id: 'my-ads', label: `My ads (${userMyAds.length})`, icon: Megaphone },
     { id: 'paid-packages', label: 'Paid packages', icon: Gem },
@@ -614,13 +767,11 @@ export default function App() {
       )}
 
       {/* ===================================================================== */}
-      {/* TOP HEADER + MAROON FULL-WIDTH SEARCH BAR STRIP (EXACT MATCH IMAGE 2) */}
+      {/* TOP HEADER + MAROON FULL-WIDTH SEARCH BAR STRIP                       */}
       {/* ===================================================================== */}
       <header className="sticky top-0 z-40 shadow-xs">
-        {/* Top White Navigation Bar */}
         <div className="bg-white border-b border-slate-200">
           <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
-            {/* Left: Logo + Ads Categories + Qatar Live Auction */}
             <div className="flex items-center gap-6">
               <button
                 onClick={() => setView('home')}
@@ -637,7 +788,6 @@ export default function App() {
                 </div>
               </button>
 
-              {/* Ads Categories Dropdown */}
               <div className="relative hidden md:block">
                 <button
                   onClick={() => setShowMegaMenu(!showMegaMenu)}
@@ -674,7 +824,6 @@ export default function App() {
               </button>
             </div>
 
-            {/* Right: Admin Login, Notification Bell, User Dropdown, AR/EN, Add advertise */}
             <div className="flex items-center gap-2.5 sm:gap-3.5">
               <button
                 onClick={() => setView(isAdminLoggedIn ? 'admin-dashboard' : 'admin-login')}
@@ -697,7 +846,6 @@ export default function App() {
                     </span>
                   </button>
 
-                  {/* User Account Icon with Exact Dropdown (My ads, Edit profile, Logout) */}
                   <div className="relative">
                     <button
                       onClick={() => setShowUserDropdown(!showUserDropdown)}
@@ -741,7 +889,7 @@ export default function App() {
                 </>
               ) : (
                 <button
-                  onClick={() => { setLoginStep(1); setView('login'); }}
+                  onClick={() => { setLoginStep(1); setOtpError(''); setView('login'); }}
                   className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-[#8d2458] px-2.5 py-2 rounded-lg hover:bg-slate-50 cursor-pointer"
                 >
                   <User className="w-4 h-4" />
@@ -767,7 +915,6 @@ export default function App() {
           </div>
         </div>
 
-        {/* Full-Width Maroon Search Strip (Exact Match to Image 2) */}
         <div className="bg-[#8d2458] py-2.5 px-4">
           <div className="max-w-4xl mx-auto flex items-center gap-2">
             <div className="flex-1 flex items-center bg-white rounded-md overflow-hidden h-9 shadow-xs">
@@ -801,12 +948,11 @@ export default function App() {
       </header>
 
       {/* ===================================================================== */}
-      {/* VIEW: ACCOUNT DASHBOARD (EXACT MATCH TO IMAGE 2: SIDEBAR + MY ADS)    */}
+      {/* VIEW: ACCOUNT DASHBOARD                                               */}
       {/* ===================================================================== */}
       {view === 'account' && (
         <div className="bg-[#f5f5f5]">
           <div className="max-w-6xl mx-auto px-4 py-5">
-            {/* Breadcrumb: Home > My account */}
             <div className="text-[11px] text-slate-500 mb-5 flex items-center gap-2">
               <button onClick={() => setView('home')} className="hover:underline cursor-pointer">
                 Home
@@ -816,9 +962,7 @@ export default function App() {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              {/* LEFT SIDEBAR (3.5 / 4 COLUMNS) - EXACT MZAD QATAR STRUCTURE */}
               <div className="lg:col-span-4 space-y-4">
-                {/* 1. Top Profile Card */}
                 <div className="bg-white rounded-xl border border-slate-200/80 p-5">
                   <div className="flex flex-col items-center text-center">
                     <img
@@ -834,7 +978,6 @@ export default function App() {
                     </p>
                   </div>
 
-                  {/* Stats 2x2 Grid */}
                   <div className="grid grid-cols-2 gap-y-3 gap-x-4 mt-4 pt-4 border-t border-slate-100 text-xs">
                     <div>
                       <div className="text-slate-400 text-[11px]">Followers</div>
@@ -860,7 +1003,6 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* Action Rows: Ads packages, Promote Ad, Upgrade repost, Account overview */}
                   <div className="mt-4 pt-3 border-t border-slate-100 divide-y divide-slate-100 text-xs text-slate-600">
                     <button
                       onClick={() => setAccountTab('paid-packages')}
@@ -893,7 +1035,6 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* 2. Exact Navigation Menu Card (From Image 2) */}
                 <div className="bg-white rounded-xl border border-slate-200/80 overflow-hidden divide-y divide-slate-100 text-xs">
                   {ACCOUNT_MENU_ITEMS.map((item) => {
                     const IconComp = item.icon;
@@ -914,7 +1055,6 @@ export default function App() {
                     );
                   })}
 
-                  {/* Log Out */}
                   <button
                     onClick={handleLogoutUser}
                     className="w-full px-5 py-3.5 flex items-center gap-3.5 text-left text-slate-600 hover:bg-red-50 hover:text-red-600 transition cursor-pointer"
@@ -924,7 +1064,6 @@ export default function App() {
                   </button>
                 </div>
 
-                {/* 3. Share it with your friends (X, Facebook, WhatsApp) */}
                 <div className="pt-1 px-1">
                   <div className="text-xs text-slate-500 mb-2.5">Share it with your friends</div>
                   <div className="flex items-center gap-2.5">
@@ -950,14 +1089,11 @@ export default function App() {
                 </div>
               </div>
 
-              {/* RIGHT CONTENT PANEL (8 COLUMNS) */}
               <div className="lg:col-span-8">
-                {/* SUB-TAB: MY ADS (EXACT MATCH TO IMAGE 2) */}
                 {accountTab === 'my-ads' && (
                   <div className="bg-transparent">
                     <h1 className="text-xl font-bold text-slate-800 mb-4">My Ads</h1>
 
-                    {/* Tabs: Active, Favorites, Commented, Liked */}
                     <div className="flex flex-wrap gap-2 mb-4">
                       {['Active', 'Favorites', 'Commented', 'Liked'].map((tab) => (
                         <button
@@ -974,7 +1110,6 @@ export default function App() {
                       ))}
                     </div>
 
-                    {/* Search Your Ads */}
                     <div className="relative mb-4">
                       <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-2.5" />
                       <input
@@ -986,7 +1121,6 @@ export default function App() {
                       />
                     </div>
 
-                    {/* Repost Booster Banner with Phone Illustration (Exact Match Image 2) */}
                     <div className="bg-gradient-to-r from-[#8d2458] via-[#a32b66] to-[#8d2458] text-white rounded-xl px-5 py-3 mb-4 flex items-center justify-between gap-4 shadow-xs">
                       <div className="flex items-center gap-4">
                         <div className="hidden sm:flex w-11 h-12 rounded-lg bg-white/15 border border-white/25 items-center justify-center shrink-0">
@@ -1004,7 +1138,6 @@ export default function App() {
                       </button>
                     </div>
 
-                    {/* Select ads pill button */}
                     <div className="mb-4 flex items-center justify-between">
                       <button
                         onClick={() => {
@@ -1035,7 +1168,6 @@ export default function App() {
                       )}
                     </div>
 
-                    {/* User's Ads List (Exact Layout of Image 2) */}
                     <div className="space-y-4">
                       {userMyAds.map((ad) => {
                         const isExpired = ad.approvalLabel === 'Expired';
@@ -1059,7 +1191,6 @@ export default function App() {
                               />
                             )}
 
-                            {/* Left Square Thumbnail */}
                             <img
                               src={ad.image}
                               alt={ad.title}
@@ -1067,7 +1198,6 @@ export default function App() {
                               className="w-full sm:w-40 h-36 rounded-lg object-cover shrink-0 border border-slate-100 cursor-pointer"
                             />
 
-                            {/* Right Content */}
                             <div className="flex-1 flex flex-col justify-between min-w-0">
                               <div>
                                 <h3
@@ -1087,14 +1217,12 @@ export default function App() {
                                 </div>
                               </div>
 
-                              {/* Stats Row (Comments, Likes, Views) */}
                               <div className="flex items-center gap-3 text-[11px] text-slate-400 mt-2">
                                 <span>💬 0</span>
                                 <span>❤️ {ad.likes}</span>
                                 <span>👁️ {ad.views}</span>
                               </div>
 
-                              {/* Bottom Action Bar: Promote Ad | Repost/Renew | Edit | Share | Delete ... Approved/Expired */}
                               <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 mt-2 border-t border-slate-100">
                                 <div className="flex flex-wrap items-center gap-2">
                                   <button
@@ -1147,7 +1275,6 @@ export default function App() {
                                   </button>
                                 </div>
 
-                                {/* Status Label on Right (Pending Approval / Approved / Expired) */}
                                 <span
                                   className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
                                     ad.status === 'pending' || ad.approvalLabel === 'Pending Approval'
@@ -1168,19 +1295,12 @@ export default function App() {
                   </div>
                 )}
 
-                {/* SUB-TAB: EDIT PROFILE */}
                 {accountTab === 'edit-profile' && (
                   <div className="bg-white rounded-xl border border-slate-200/80 p-6 sm:p-8 min-h-[600px]">
                     <h1 className="text-xl font-bold text-slate-800 mb-6">Edit profile</h1>
 
                     <div className="flex flex-col-reverse md:flex-row gap-8 justify-between">
-                      <form
-                        onSubmit={(e) => {
-                          e.preventDefault();
-                          triggerToast('Profile changes saved successfully!');
-                        }}
-                        className="flex-1 space-y-5 max-w-lg"
-                      >
+                      <form onSubmit={handleSaveProfile} className="flex-1 space-y-5 max-w-lg">
                         <div className="grid grid-cols-1 sm:grid-cols-12 items-center gap-2">
                           <label className="sm:col-span-4 text-xs text-slate-600">Name</label>
                           <div className="sm:col-span-8">
@@ -1301,7 +1421,6 @@ export default function App() {
                   </div>
                 )}
 
-                {/* OTHER ACCOUNT SIDEBAR TABS */}
                 {accountTab !== 'edit-profile' && accountTab !== 'my-ads' && (
                   <div className="bg-white rounded-xl border border-slate-200/80 p-8 min-h-[600px] flex flex-col items-center justify-center text-center">
                     <div className="w-14 h-14 rounded-full bg-[#8d2458]/10 text-[#8d2458] flex items-center justify-center mb-3">
@@ -1329,7 +1448,6 @@ export default function App() {
             </div>
           </div>
 
-          {/* BOTTOM MOBILE APP DOWNLOAD STRIP */}
           <div className="bg-white border-t border-slate-200 mt-10 py-8">
             <div className="max-w-5xl mx-auto px-4 flex flex-col md:flex-row items-center justify-center gap-8">
               <div className="flex items-end gap-3">
@@ -1370,9 +1488,7 @@ export default function App() {
         </div>
       )}
 
-      {/* ===================================================================== */}
-      {/* EDIT AD MODAL (WHEN CLICKING "Edit" ON ANY AD IN MY ADS)              */}
-      {/* ===================================================================== */}
+      {/* EDIT AD MODAL */}
       {editingAdModal && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
@@ -1429,9 +1545,7 @@ export default function App() {
         </div>
       )}
 
-      {/* ===================================================================== */}
-      {/* VIEW: CATEGORY BROWSE PAGE                                            */}
-      {/* ===================================================================== */}
+      {/* VIEW: CATEGORY BROWSE PAGE */}
       {view === 'category-browse' && (
         <div className="max-w-7xl mx-auto px-4 py-6">
           <div className="flex items-center gap-2 text-xs text-slate-500 mb-5">
@@ -1572,9 +1686,7 @@ export default function App() {
         </div>
       )}
 
-      {/* ===================================================================== */}
-      {/* AD DETAIL POPUP MODAL                                                 */}
-      {/* ===================================================================== */}
+      {/* AD DETAIL POPUP MODAL */}
       {selectedAdDetail && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-xl w-full overflow-hidden shadow-2xl">
@@ -1618,7 +1730,7 @@ export default function App() {
       )}
 
       {/* ===================================================================== */}
-      {/* VIEW: OTP MOBILE LOGIN                                                */}
+      {/* VIEW: OTP MOBILE LOGIN / REGISTER (PERSISTENT BY PHONE)               */}
       {/* ===================================================================== */}
       {view === 'login' && (
         <div className="max-w-md mx-auto my-14 bg-white p-8 rounded-2xl shadow-lg border border-slate-100 text-center">
@@ -1633,22 +1745,10 @@ export default function App() {
           {loginStep === 1 ? (
             <form onSubmit={handleSendOtpSubmit} className="space-y-5 text-left">
               <div className="text-center">
-                <h3 className="text-xl font-bold text-slate-800">Log In</h3>
+                <h3 className="text-xl font-bold text-slate-800">Log In / Register</h3>
                 <p className="text-xs text-slate-500 mt-1">
-                  You need to register to use this feature, please enter your mobile number in non-Arabic digits
+                  Enter your mobile number. Registered numbers log in directly without re-registering.
                 </p>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-600 mb-1">Full Name *</label>
-                <input
-                  type="text"
-                  required
-                  value={nameInput}
-                  onChange={(e) => setNameInput(e.target.value)}
-                  placeholder="Enter your full name"
-                  className="w-full border-b-2 border-slate-300 focus:border-[#8d2458] py-2 text-base focus:outline-none"
-                />
               </div>
 
               <div>
@@ -1663,25 +1763,55 @@ export default function App() {
                     required
                     maxLength={8}
                     value={phoneInput}
-                    onChange={(e) => setPhoneInput(e.target.value.replace(/[^0-9]/g, ''))}
+                    onChange={(e) => {
+                      const val = e.target.value.replace(/[^0-9]/g, '');
+                      setPhoneInput(val);
+                      setOtpError('');
+                    }}
                     placeholder="Enter your mobile number"
                     className="w-full text-base focus:outline-none tracking-wider"
                   />
                 </div>
+                {matchedRegisteredUser && (
+                  <p className="text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-1.5 mt-2 font-semibold">
+                    ✓ এই নাম্বারটি আগে থেকেই রেজিস্টার্ড ({matchedRegisteredUser.name}) — OTP দিয়ে সরাসরি লগইন হবে।
+                  </p>
+                )}
               </div>
+
+              {!matchedRegisteredUser && (
+                <div>
+                  <label className="block text-xs font-bold text-slate-600 mb-1">Full Name *</label>
+                  <input
+                    type="text"
+                    required={!matchedRegisteredUser}
+                    value={nameInput}
+                    onChange={(e) => {
+                      setNameInput(e.target.value);
+                      setOtpError('');
+                    }}
+                    placeholder="Enter your full name (for new registration)"
+                    className="w-full border-b-2 border-slate-300 focus:border-[#8d2458] py-2 text-base focus:outline-none"
+                  />
+                </div>
+              )}
+
+              {otpError && <p className="text-xs text-red-600 font-semibold">{otpError}</p>}
 
               <button
                 type="submit"
-                disabled={phoneInput.length < 7 || !nameInput.trim()}
+                disabled={phoneInput.length < 7 || (!matchedRegisteredUser && !nameInput.trim())}
                 className="w-full bg-[#8d2458] disabled:bg-[#c792ac] text-white font-semibold py-3 rounded-lg shadow transition cursor-pointer"
               >
-                Next
+                {matchedRegisteredUser ? 'Send OTP & Login' : 'Register & Send OTP'}
               </button>
             </form>
           ) : (
             <form onSubmit={handleVerifyOtp} className="space-y-5">
               <div>
-                <h3 className="text-xl font-bold text-slate-800">Log In</h3>
+                <h3 className="text-xl font-bold text-slate-800">
+                  {isReturningUser ? 'Welcome Back' : 'Verify Mobile Number'}
+                </h3>
                 <p className="text-sm text-slate-500 mt-1">
                   Enter code sent to your phone (+974 {phoneInput})
                 </p>
@@ -1715,10 +1845,17 @@ export default function App() {
                 type="submit"
                 className="w-full bg-[#8d2458] hover:bg-[#731c47] text-white font-semibold py-3 rounded-lg shadow transition cursor-pointer"
               >
-                Next
+                {isReturningUser ? 'Verify & Login' : 'Verify & Complete Registration'}
               </button>
 
               <div className="text-xs text-slate-500 space-y-1">
+                <button
+                  type="button"
+                  onClick={() => setLoginStep(1)}
+                  className="underline text-slate-600 font-medium cursor-pointer mr-3"
+                >
+                  Change number
+                </button>
                 <button
                   type="button"
                   onClick={sendOtpCode}
@@ -1735,9 +1872,7 @@ export default function App() {
         </div>
       )}
 
-      {/* ===================================================================== */}
-      {/* VIEW: ADMIN LOGIN & DASHBOARD                                         */}
-      {/* ===================================================================== */}
+      {/* ADMIN LOGIN & DASHBOARD */}
       {view === 'admin-login' && (
         <div className="max-w-md mx-auto my-14 bg-white p-8 rounded-2xl shadow-lg border border-slate-200">
           <div className="flex items-center gap-3 mb-6">
@@ -1819,7 +1954,7 @@ export default function App() {
               />
             </div>
             <div className="text-xs text-slate-500 font-semibold">
-              Pending Ads: <span className="text-amber-700 font-bold">{ads.filter((a) => a.status === 'pending').length}</span> &bull; Total Ads: <span className="text-slate-800 font-bold">{ads.length}</span>
+              Registered Users: <span className="text-[#8d2458] font-bold">{Object.keys(registeredUsers).length}</span> &bull; Pending Ads: <span className="text-amber-700 font-bold">{ads.filter((a) => a.status === 'pending').length}</span> &bull; Total Ads: <span className="text-slate-800 font-bold">{ads.length}</span>
             </div>
           </div>
 
@@ -1924,9 +2059,7 @@ export default function App() {
         </div>
       )}
 
-      {/* ===================================================================== */}
-      {/* VIEW: POST NEW AD (STEP 1 -> STEP 2 -> STEP 3)                        */}
-      {/* ===================================================================== */}
+      {/* POST NEW AD (STEP 1 -> STEP 2 -> STEP 3) */}
       {view === 'post-ad' && (
         <div className="max-w-4xl mx-auto px-4 py-8">
           <div className="flex items-center justify-between mb-6">
@@ -2145,9 +2278,7 @@ export default function App() {
         </div>
       )}
 
-      {/* ===================================================================== */}
-      {/* VIEW: PROMOTE YOUR ADS & DIRECT BUY NOW PAYMENT                       */}
-      {/* ===================================================================== */}
+      {/* PROMOTE YOUR ADS & PAYMENT */}
       {view === 'promote-ad' && (
         <div className="max-w-3xl mx-auto px-4 py-8">
           <div className="flex items-center justify-between mb-4">
@@ -2223,7 +2354,6 @@ export default function App() {
         </div>
       )}
 
-      {/* PAYMENT MODAL */}
       {showPaymentModal && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
@@ -2246,12 +2376,9 @@ export default function App() {
         </div>
       )}
 
-      {/* ===================================================================== */}
-      {/* VIEW: MAIN HOMEPAGE                                                   */}
-      {/* ===================================================================== */}
+      {/* MAIN HOMEPAGE */}
       {view === 'home' && (
         <main className="max-w-7xl mx-auto px-4 py-6 space-y-10">
-          {/* Promotional Hero Banner */}
           <div className="relative rounded-2xl overflow-hidden bg-gradient-to-r from-[#231f20] via-[#3c2432] to-[#8d2458] text-white p-6 sm:p-9 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="space-y-2 max-w-xl">
               <span className="inline-block bg-amber-400 text-slate-950 text-[11px] font-extrabold px-3 py-0.5 rounded-full">
@@ -2274,7 +2401,6 @@ export default function App() {
             </button>
           </div>
 
-          {/* Qatar Live Auction Section */}
           <section>
             <div className="flex items-center justify-between mb-4">
               <div>
@@ -2333,7 +2459,6 @@ export default function App() {
             </div>
           </section>
 
-          {/* MZAD QATAR CATEGORY GRID CARDS WITH PHOTOS */}
           <section className="grid grid-cols-1 lg:grid-cols-2 gap-x-8 gap-y-10">
             {CATEGORIES.map((cat) => (
               <div key={cat.id} className="space-y-3">
@@ -2374,7 +2499,6 @@ export default function App() {
             ))}
           </section>
 
-          {/* FEATURED & LATEST ADS */}
           <section className="pt-4">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-xl font-extrabold text-slate-900">Featured &amp; Latest Ads ({cityFilter})</h2>
@@ -2425,7 +2549,7 @@ export default function App() {
         </main>
       )}
 
-      {/* --- FOOTER --- */}
+      {/* FOOTER */}
       <footer className="bg-[#333333] text-slate-300 py-10">
         <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
           <div>Copyright 2010–2026 QatarService. All rights reserved.</div>
