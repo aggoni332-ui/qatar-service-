@@ -321,13 +321,13 @@ export default function App() {
   const [isUserLoggedIn, setIsUserLoggedIn] = useState(false);
   const [showUserDropdown, setShowUserDropdown] = useState(false);
   const [userProfile, setUserProfile] = useState({
-    name: 'gias uddin',
-    phone: '+97451858791',
-    email: 'mohammadabdulgonil040@gmail.com',
-    address: '0',
+    name: '',
+    phone: '',
+    email: '',
+    address: '',
     bio: 'No description',
     avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80',
-    memberSince: '1 year ago'
+    memberSince: 'Just now'
   });
 
   // Admin Auth State
@@ -335,9 +335,11 @@ export default function App() {
   const [adminUser, setAdminUser] = useState('');
   const [adminPass, setAdminPass] = useState('');
   const [adminError, setAdminError] = useState('');
+  const [adminSearch, setAdminSearch] = useState('');
 
   // OTP Login Flow State
   const [loginStep, setLoginStep] = useState(1);
+  const [nameInput, setNameInput] = useState('');
   const [phoneInput, setPhoneInput] = useState('');
   const [generatedOtp, setGeneratedOtp] = useState('');
   const [otpDigits, setOtpDigits] = useState(['', '', '', '', '', '']);
@@ -415,11 +417,18 @@ export default function App() {
     const entered = otpDigits.join('');
     if (entered === generatedOtp || entered === '123456') {
       const formattedPhone = `+974${phoneInput}`;
-      setUserProfile((prev) => ({ ...prev, phone: formattedPhone }));
+      const finalName = nameInput.trim() || `User ${phoneInput.slice(-4)}`;
+      setUserProfile((prev) => ({
+        ...prev,
+        name: finalName,
+        phone: formattedPhone,
+        email: '',
+        address: ''
+      }));
       setIsUserLoggedIn(true);
       setShowSmsPopup(false);
       setOtpError('');
-      triggerToast(`Logged in successfully as ${formattedPhone}`);
+      triggerToast(`Welcome ${finalName}! Logged in as ${formattedPhone}`);
       setView('home');
     } else {
       setOtpError('Incorrect OTP code. Check the SMS popup at the top right.');
@@ -429,6 +438,9 @@ export default function App() {
   const handleLogoutUser = () => {
     setIsUserLoggedIn(false);
     setShowUserDropdown(false);
+    setNameInput('');
+    setPhoneInput('');
+    setUserProfile((prev) => ({ ...prev, name: '', phone: '', email: '', address: '' }));
     setView('home');
     triggerToast('Logged out successfully.');
   };
@@ -489,8 +501,8 @@ export default function App() {
       description: newAdData.description || 'Verified listing in Qatar.',
       image: newAdData.image,
       promotion: 'Normal',
-      status: 'approved',
-      approvalLabel: 'Approved',
+      status: 'pending',
+      approvalLabel: 'Pending Approval',
       views: 1,
       likes: 0,
       expiresIn: '29 days',
@@ -513,7 +525,7 @@ export default function App() {
       setAds((prevAds) =>
         prevAds.map((ad) =>
           ad.id === draftAdId
-            ? { ...ad, promotion: selectedPromoType, status: 'approved', approvalLabel: 'Approved', expiresIn: `${promoDays} days` }
+            ? { ...ad, promotion: selectedPromoType, expiresIn: `${promoDays} days` }
             : ad
         )
       );
@@ -525,7 +537,7 @@ export default function App() {
 
   const handleAdminLoginSubmit = (e) => {
     e.preventDefault();
-    if (adminUser === 'ABDUL GONI' && adminPass === 'AGgoni332') {
+    if (adminUser === 'admin' && adminPass === 'admin123') {
       setIsAdminLoggedIn(true);
       setAdminError('');
       setView('admin-dashboard');
@@ -1135,13 +1147,17 @@ export default function App() {
                                   </button>
                                 </div>
 
-                                {/* Status Label on Right (Approved / Expired) */}
+                                {/* Status Label on Right (Pending Approval / Approved / Expired) */}
                                 <span
-                                  className={`text-[11px] font-medium ${
-                                    isExpired ? 'text-slate-400' : 'text-slate-500'
+                                  className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
+                                    ad.status === 'pending' || ad.approvalLabel === 'Pending Approval'
+                                      ? 'bg-amber-100 text-amber-800'
+                                      : isExpired
+                                      ? 'bg-slate-100 text-slate-400'
+                                      : 'bg-emerald-100 text-emerald-700'
                                   }`}
                                 >
-                                  {ad.approvalLabel || 'Approved'}
+                                  {ad.status === 'pending' ? 'Pending Approval' : (ad.approvalLabel || 'Approved')}
                                 </span>
                               </div>
                             </div>
@@ -1623,25 +1639,40 @@ export default function App() {
                 </p>
               </div>
 
-              <div className="flex items-center border-b-2 border-slate-300 focus-within:border-[#8d2458] py-2 gap-3">
-                <div className="flex items-center gap-1.5 font-bold text-slate-700 text-sm bg-slate-100 px-2.5 py-1.5 rounded">
-                  <span>🇶🇦</span>
-                  <span>+974</span>
-                </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-600 mb-1">Full Name *</label>
                 <input
-                  type="tel"
+                  type="text"
                   required
-                  maxLength={8}
-                  value={phoneInput}
-                  onChange={(e) => setPhoneInput(e.target.value.replace(/[^0-9]/g, ''))}
-                  placeholder="Enter your mobile number"
-                  className="w-full text-base focus:outline-none tracking-wider"
+                  value={nameInput}
+                  onChange={(e) => setNameInput(e.target.value)}
+                  placeholder="Enter your full name"
+                  className="w-full border-b-2 border-slate-300 focus:border-[#8d2458] py-2 text-base focus:outline-none"
                 />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-600 mb-1">Mobile Number *</label>
+                <div className="flex items-center border-b-2 border-slate-300 focus-within:border-[#8d2458] py-2 gap-3">
+                  <div className="flex items-center gap-1.5 font-bold text-slate-700 text-sm bg-slate-100 px-2.5 py-1.5 rounded">
+                    <span>🇶🇦</span>
+                    <span>+974</span>
+                  </div>
+                  <input
+                    type="tel"
+                    required
+                    maxLength={8}
+                    value={phoneInput}
+                    onChange={(e) => setPhoneInput(e.target.value.replace(/[^0-9]/g, ''))}
+                    placeholder="Enter your mobile number"
+                    className="w-full text-base focus:outline-none tracking-wider"
+                  />
+                </div>
               </div>
 
               <button
                 type="submit"
-                disabled={phoneInput.length < 7}
+                disabled={phoneInput.length < 7 || !nameInput.trim()}
                 className="w-full bg-[#8d2458] disabled:bg-[#c792ac] text-white font-semibold py-3 rounded-lg shadow transition cursor-pointer"
               >
                 Next
@@ -1764,15 +1795,31 @@ export default function App() {
               Admin Dashboard
             </h1>
             <div className="flex gap-2">
-              <button onClick={() => setView('home')} className="px-4 py-2 text-sm font-semibold bg-white border rounded-lg">
+              <button onClick={() => setView('home')} className="px-4 py-2 text-sm font-semibold bg-white border rounded-lg cursor-pointer">
                 Back to Website
               </button>
               <button
                 onClick={() => { setIsAdminLoggedIn(false); setView('home'); }}
-                className="px-4 py-2 text-sm font-semibold bg-red-600 text-white rounded-lg"
+                className="px-4 py-2 text-sm font-semibold bg-red-600 text-white rounded-lg cursor-pointer"
               >
                 Logout Admin
               </button>
+            </div>
+          </div>
+
+          <div className="bg-white p-4 rounded-xl border border-slate-200 mb-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <div className="relative flex-1 max-w-md">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-2.5" />
+              <input
+                type="text"
+                value={adminSearch}
+                onChange={(e) => setAdminSearch(e.target.value)}
+                placeholder="Search by registered name, phone or ad title..."
+                className="w-full border border-slate-300 rounded-lg pl-10 pr-4 py-2 text-xs focus:outline-none focus:border-[#8d2458]"
+              />
+            </div>
+            <div className="text-xs text-slate-500 font-semibold">
+              Pending Ads: <span className="text-amber-700 font-bold">{ads.filter((a) => a.status === 'pending').length}</span> &bull; Total Ads: <span className="text-slate-800 font-bold">{ads.length}</span>
             </div>
           </div>
 
@@ -1784,44 +1831,93 @@ export default function App() {
                   <th className="py-3 px-4">Registered By</th>
                   <th className="py-3 px-4">Category</th>
                   <th className="py-3 px-4">Price</th>
+                  <th className="py-3 px-4">Status</th>
+                  <th className="py-3 px-4">Approve</th>
                   <th className="py-3 px-4">Promotion</th>
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y">
-                {ads.map((ad) => (
-                  <tr key={ad.id}>
-                    <td className="py-3 px-4 font-bold">{ad.title}</td>
-                    <td className="py-3 px-4 text-xs">
-                      <div className="font-bold text-slate-800">{ad.ownerName || 'Unknown User'}</div>
-                      <div className="text-slate-500">{ad.ownerPhone || ''}</div>
-                    </td>
-                    <td className="py-3 px-4 text-xs">{ad.category} &bull; {ad.subcategory}</td>
-                    <td className="py-3 px-4 font-bold text-[#8d2458]">{ad.price} QAR</td>
-                    <td className="py-3 px-4">
-                      <select
-                        value={ad.promotion}
-                        onChange={(e) =>
-                          setAds(ads.map((a) => (a.id === ad.id ? { ...a, promotion: e.target.value } : a)))
-                        }
-                        className="border rounded px-2 py-1 text-xs font-bold"
-                      >
-                        <option value="Normal">Normal</option>
-                        <option value="Silver">Silver</option>
-                        <option value="Gold">Gold</option>
-                        <option value="VIP">VIP</option>
-                      </select>
-                    </td>
-                    <td className="py-3 px-4 text-right">
-                      <button
-                        onClick={() => setAds(ads.filter((a) => a.id !== ad.id))}
-                        className="bg-red-50 text-red-600 px-3 py-1 rounded text-xs font-bold"
-                      >
-                        Delete
-                      </button>
-                    </td>
-                  </tr>
-                ))}
+                {ads
+                  .filter((ad) => {
+                    if (!adminSearch.trim()) return true;
+                    const q = adminSearch.toLowerCase();
+                    return (
+                      (ad.ownerName || '').toLowerCase().includes(q) ||
+                      (ad.ownerPhone || '').toLowerCase().includes(q) ||
+                      (ad.title || '').toLowerCase().includes(q)
+                    );
+                  })
+                  .map((ad) => {
+                    const isPending = ad.status === 'pending';
+                    return (
+                      <tr key={ad.id} className={isPending ? 'bg-amber-50/40' : ''}>
+                        <td className="py-3 px-4 font-bold">{ad.title}</td>
+                        <td className="py-3 px-4 text-xs">
+                          <div className="font-bold text-slate-800">{ad.ownerName || 'Unknown User'}</div>
+                          <div className="text-slate-500">{ad.ownerPhone || ''}</div>
+                        </td>
+                        <td className="py-3 px-4 text-xs">{ad.category} &bull; {ad.subcategory}</td>
+                        <td className="py-3 px-4 font-bold text-[#8d2458]">{ad.price} QAR</td>
+                        <td className="py-3 px-4 text-xs">
+                          <span
+                            className={`px-2.5 py-1 rounded-full font-bold ${
+                              isPending
+                                ? 'bg-amber-100 text-amber-800'
+                                : 'bg-emerald-100 text-emerald-700'
+                            }`}
+                          >
+                            {isPending ? 'Pending' : 'Approved'}
+                          </span>
+                        </td>
+                        <td className="py-3 px-4 whitespace-nowrap">
+                          {isPending ? (
+                            <button
+                              onClick={() => {
+                                setAds(
+                                  ads.map((a) =>
+                                    a.id === ad.id
+                                      ? { ...a, status: 'approved', approvalLabel: 'Approved' }
+                                      : a
+                                  )
+                                );
+                                triggerToast(`Ad "${ad.title}" approved! Poster now sees Approved.`);
+                              }}
+                              className="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded text-xs font-bold shadow-xs cursor-pointer"
+                            >
+                              Approve
+                            </button>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700">
+                              <Check className="w-3.5 h-3.5" /> Approved
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-3 px-4">
+                          <select
+                            value={ad.promotion}
+                            onChange={(e) =>
+                              setAds(ads.map((a) => (a.id === ad.id ? { ...a, promotion: e.target.value } : a)))
+                            }
+                            className="border rounded px-2 py-1 text-xs font-bold"
+                          >
+                            <option value="Normal">Normal</option>
+                            <option value="Silver">Silver</option>
+                            <option value="Gold">Gold</option>
+                            <option value="VIP">VIP</option>
+                          </select>
+                        </td>
+                        <td className="py-3 px-4 text-right whitespace-nowrap">
+                          <button
+                            onClick={() => setAds(ads.filter((a) => a.id !== ad.id))}
+                            className="bg-red-50 hover:bg-red-100 text-red-600 px-3 py-1 rounded text-xs font-bold cursor-pointer"
+                          >
+                            Delete
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
               </tbody>
             </table>
           </div>
